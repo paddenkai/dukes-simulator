@@ -2167,7 +2167,7 @@ const HQP=(()=>{const P={ok:false,on:true,live:new Set(),wait:[]};let A=null;
   g.traverse(x=>{if(x.isMesh&&!x.userData.acc&&!x.isSkinnedMesh&&!parts.includes(x))x.visible=false});
   for(const k of['smile','flat'])if(u[k]){const d=new THREE.Object3D();u[k]=d}
   root.updateMatrixWorld(true);const eyeL=J.Head.worldToLocal(skin.localToWorld(B.eye.clone()));
-  u.hq={root,skin,J,mx,acts,cur:'idle',eyeL,s:B.s,t:0};u.hd.scale.setScalar(B.s*1.02);P.live.add(g)}
+  u.hq={root,skin,J,mx,acts,cur:'idle',eyeL,s:B.s,t:0,h0:J.Head.quaternion.clone()};u.hd.scale.setScalar(B.s*1.02);P.live.add(g)}
  /* swing bone b so the direction to its child c points along dir (world) */
  function aim(b,c,dir){b.getWorldPosition(V);c.getWorldPosition(V2);V2.sub(V).normalize();Q.setFromUnitVectors(V2,dir);b.getWorldQuaternion(Q2);Q2.premultiply(Q);b.parent.getWorldQuaternion(Q3);b.quaternion.copy(Q3.invert().multiply(Q2));b.updateMatrixWorld(true)}
  const D=new THREE.Vector3(),GQ=new THREE.Quaternion(),T1=new THREE.Quaternion();
@@ -2179,7 +2179,7 @@ const HQP=(()=>{const P={ok:false,on:true,live:new Set(),wait:[]};let A=null;
   limb(g,J.upperarm_r,J.lowerarm_r,J.hand_r,a0.sh.quaternion,a0.el.quaternion);limb(g,J.upperarm_l,J.lowerarm_l,J.hand_l,a1.sh.quaternion,a1.el.quaternion);
   limb(g,J.thigh_r,J.calf_r,J.foot_r,l0.hp.quaternion,l0.kn.quaternion);limb(g,J.thigh_l,J.calf_l,J.foot_l,l1.hp.quaternion,l1.kn.quaternion);
   /* head: the puppet's head turn, applied on top of the clip */
-  const hd=J.Head;hd.getWorldQuaternion(Q2);T1.copy(GQ).multiply(u.hd.quaternion).multiply(Q3.copy(GQ).invert());Q2.premultiply(T1);hd.parent.getWorldQuaternion(Q3);hd.quaternion.copy(Q3.invert().multiply(Q2));hd.updateMatrixWorld(true);
+  const hd=J.Head;hd.quaternion.copy(h.h0);hd.updateMatrixWorld(true);hd.getWorldQuaternion(Q2);T1.copy(GQ).multiply(u.hd.quaternion).multiply(Q3.copy(GQ).invert());Q2.premultiply(T1);hd.parent.getWorldQuaternion(Q3);hd.quaternion.copy(Q3.invert().multiply(Q2));hd.updateMatrixWorld(true);
   /* glasses, shades and hats ride on the real head */
   V.copy(h.eyeL);hd.localToWorld(V);g.worldToLocal(V);V2.set(0,.016,.082).multiplyScalar(u.hd.scale.x).applyQuaternion(u.hd.quaternion);u.hd.position.copy(V).sub(V2)}
  const FR=new THREE.Frustum(),PM=new THREE.Matrix4(),SP=new THREE.Sphere(new THREE.Vector3(),1.2);let fc=0;
@@ -2187,7 +2187,7 @@ const HQP=(()=>{const P={ok:false,on:true,live:new Set(),wait:[]};let A=null;
   for(const g of P.live){if(!g.parent){P.live.delete(g);continue}let vis=true;for(let p=g;p;p=p.parent)if(!p.visible){vis=false;break}if(!vis)continue;
    g.getWorldPosition(SP.center);SP.center.y+=.9;if(!FR.intersectsSphere(SP))continue;const d=SP.center.distanceTo(cam.position),h=g.userData.hq;h.t+=dt;
    const every=d<12?1:d<25?2:4;if((fc+h.root.id)%every)continue;drive(g,h.t);h.t=0}}
- P.load=load;P.attach=attach;P.tick=tick;return P})();
+ P.load=load;P.attach=attach;P.tick=tick;P.drive=drive;return P})();
 HQP.load().catch(e=>console.warn('people models',e));
 /* ---- HD post: render HDR to a buffer, then bloom (soft glow on lamps, sun, neon), filmic tone map,
    a warm Duke's grade, gentle vignette. Used on computers; phones keep the direct path. ---- */
