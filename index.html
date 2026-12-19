@@ -2156,7 +2156,7 @@ bx(mConc,13.6,.5,.7,-16.1,.25,HZ+.45);for(let i=0;i<(lite?12:22);i++)put(lfA,i%2
 Zn.v='ou';const slab=(x0,x1,z0,z1,top)=>bx(mConc,x1-x0,top+2.94,z1-z0,(x0+x1)/2,(top-2.94)/2,(z0+z1)/2);slab(W-3.6,D1,N-.15,HZ,-.045);slab(W-3.6,D0,HZ,33.2,-.045);slab(D0,HR[1],HZ,RZ,-.045);slab(HR[1],D1,HZ,RZ,UP-.045);slab(D0,KE,RZ,PZ,UP-.045);slab(52,D1,RE,HZ,UP-.06);slab(PX0,PX1,PLZ,HZ,UP-.045);slab(D1,BR,N-.15,SZ,-.045);slab(D1,C1[0],SZ,RZ,UP-.045);slab(C1[0],C2[1],SZ,RZ,-.06);slab(C2[1],BR,SZ,RZ,UP-.045);slab(D0,BR+.6,PZ,33.2,-.045);slab(KE,BR+.6,RZ,PZ,-.045);
 /* the raised rooms stand on a plinth outside */for(const[x0,x1,z0,z1]of[[D0,KE,PZ,PZ],[KE,BR,RZ,RZ],[BR,BR,SZ,RZ],[KE,KE,RZ,PZ]])bx(mConc,x1-x0+.2,.84,z1-z0+.2,(x0+x1)/2,.4,(z0+z1)/2);
 bx(mConc,60,2.9,30,-25-30+.1,-1.5,8+15);bx(mConc,14,2.8,26,-16,-1.45,HZ+13);
-bx(mAsph,130,.04,15,18,-.005,27);bx(mAsph,160,.04,14,18,-.01,44);for(const z of[43.8,44.2])bx(mYelS,160,.045,.1,18,-.008,z);for(let x=-20;x<68;x+=2.7)for(const z of[22,32])if(!(z>30&&(x<-16||x>26.5&&x<37||x>61&&x<68)))bx(mWhite,.1,.045,4.4,x,-.002,z);
+bx(mAsph,130,.04,15,18,-.005,27);bx(mAsph,160,.04,14,18,-.01,44);for(const z of[43.8,44.2])bx(mYelS,160,.045,.1,18,-.008,z);for(let x=-20;x<68;x+=2.7)for(const z of[22,32])if(!(z>30&&(x>26.5&&x<37||x>61&&x<68)))bx(mWhite,.1,.045,4.4,x,-.002,z);
 bx(mFlag,2.8,.045,8.6,4.2,.0,15.6);{const[a,b,z0,z1]=MR,m=(a+b)/2,w=b-a,L=z1-z0,r=Math.atan(UP/L),H=Math.hypot(L,UP);bx(mFlag,w,UP,z0-PZ,m,UP/2,(z0+PZ)/2);bx(mFlag,w,.05,H,m,UP/2-.025,(z0+z1)/2,0,r);for(const x of[a-.06,b+.06]){bx(mConc,.14,UP,z0-PZ,x,UP/2,(z0+PZ)/2);bx(mConc,.14,.5,H,x,UP/2-.2,(z0+z1)/2,0,r);bx(mKoaD,.07,.06,z0-PZ,x,UP+.92,(z0+PZ)/2);bx(mKoaD,.07,.06,H,x,UP/2+.92,(z0+z1)/2,0,r);for(let i=0;i<=5;i++){const z=PZ+.3+i*(z1-PZ-.5)/5,y=z<z0?UP:UP*(z1-z)/L;bx(mKoaD,.06,.92,.06,x,y+.46,z)}sol(x-.08,x+.08,PZ,z1)}}bx(mConc,63.2,.16,.2,8,.04,19.55);bx(mConc,26.5,.16,.2,57.3,.04,19.55);bx(mLeaf2,7,.06,5.6,-1.8,.0,15.2);
 /* upper floor and roofs */
 const up=(x0,x1,z0,z1)=>{const m=(x0+x1)/2,w=x1-x0,zc=(z0+z1)/2,d=z1-z0;bx(mGray,w,2.7,d,m,4.95,zc);bx(mWhite,w+.1,.22,d+.1,m,3.62,zc);bx(mWhite,w+.2,.2,d+.2,m,6.3,zc);for(let x=x0+1.6;x<x1-1;x+=3.2){bx(mWhite,1.6,1.25,.06,x,5,z1+.03);bx(mNavy,1.36,1.02,.06,x,5,z1+.05);bx(mWhite,.06,1.02,.07,x,5,z1+.06);for(const s of[-1,1])bx(mWhite,.42,1.25,.05,x+s*1.05,5,z1+.03)}for(let x=x0;x<=x1;x+=1.6)bx(mWhite,.08,.9,.08,x,4.1,z1+1.1);bx(mWhite,w,.07,.1,m,4.55,z1+1.1);bx(mWhite,w,.12,1.2,m,3.64,z1+.6);for(const s of[-1,1])bx(mRoof,w+1.2,.08,d*.62+.6,m,6.95,zc+s*d*.29,0,s*.28)};
@@ -2193,28 +2193,27 @@ const car=(x,z,c2,r=0)=>{const L=loc(x,z,r),b=M(c2,.25,.5),g=mNavy;L(b,1.8,.55,4
 {const dk=M('#3b3f44',.85),tr=M('#f2efe8',.6),fx=M('#f6f6f3',.45),org=M('#f26a1b',.6),rf=M('#c9d1d6',.2,.6),blk=M('#b9b2a5',.9),dGr=M('#2c4a3a',.6),dr=M('#5a6068',.6),
  lab=t=>text(256,64,(g,w,h)=>{g.fillStyle='#f2efe8';g.fillRect(0,0,w,h);g.fillStyle='#1d2228';g.font='800 30px Figtree,Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2+2)}),
  hp=(w,h,d,x,y,z,id,l,s)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),hid);b.position.set(x,y,z);sc.add(b);pick(b,'table',id,l,s)};
- /* storage building: kitchen and paper storage and backups downstairs, apartments up top */
- {const x0=-33.6,x1=-25.2,z0=4,z1=33.4,xm=(x0+x1)/2,zm=(z0+z1)/2,D=z1-z0,F=x1;bx(dk,x1-x0,3.2,D,xm,1.55,zm);bx(tr,x1-x0+.1,.2,D+.1,xm,3.2,zm);bx(dk,x1-x0,2.9,D,xm,4.75,zm);bx(tr,x1-x0+.2,.25,D+.2,xm,6.25,zm);bx(M('#4a4e53',.9),x1-x0-.2,.05,D-.2,xm,6.2,zm);
-  ['KITCHEN STORAGE','PAPER STORAGE','BACKUPS','KITCHEN STORAGE','BACKUPS'].forEach((t,i)=>{const z=7+i*5.4;bx(tr,.06,2.7,3.1,F+.03,1.3,z);bx(M('#c9ccd0',.5,.3),.05,2.5,2.8,F+.06,1.25,z);for(let k=0;k<9;k++)bx(mSteelD,.03,.025,2.8,F+.09,.18+k*.28,z);bx(lab(t),.04,.4,1.6,F+.08,2.85,z,PI/2);bx(dr,.05,2.1,.95,F+.06,1.05,z+2.4);bx(mCan,.1,.12,.18,F+.1,2.5,z+2.4)});
-  for(let z=z0+1.4;z<z1-.8;z+=3.1){bx(tr,.06,1.35,1.6,F+.03,4.8,z);bx(mNavy,.06,1.12,1.38,F+.06,4.8,z);bx(tr,.07,1.12,.06,F+.08,4.8,z)}
-  for(let z=z0+1.4;z<z1-.8;z+=3.1){bx(tr,.06,1.35,1.6,x0-.03,4.8,z);bx(mNavy,.06,1.12,1.38,x0-.06,4.8,z)}
-  /* walkway and rail along the apartments, stairs at the PCH end */
-  bx(mConc,1.1,.15,D-4.6,F+.55,3.25,zm-2.3);for(let z=z0;z<=z1-4.5;z+=1.55)bx(tr,.06,1,.06,F+1.05,3.8,z);bx(tr,.08,.07,D-4.6,F+1.05,4.3,zm-2.3);
-  bx(mConc,1,.16,5.12,F+.55,1.62,31.2,0,.675);bx(tr,.06,.06,5.12,F+1.05,2.55,31.2,0,.675);sol(F,F+1.15,28.9,33.6);sol(F-.1,F+.06,z0,z1);
-  hp(.3,6,D,F+.2,3,zm,'wbld','Storage building','Kitchen and paper storage and backups downstairs, apartments up top')}
- /* trash and green bin corral by PCH, where everything goes out at the end of the night */
- {const wl=(a,b,e,f)=>{bx(blk,b-a,1.8,f-e,(a+b)/2,.9,(e+f)/2);bx(tr,b-a+.04,.06,f-e+.04,(a+b)/2,1.83,(e+f)/2);sol(a,b,e,f)};bx(mConc,6.6,.06,5,-21.2,.0,31.1);
-  wl(-24.6,-24.35,28.6,33.6);wl(-24.6,-18,33.35,33.6);wl(-24.6,-21.6,28.6,28.85);
-  for(const x of[-23,-20.8]){bx(dGr,1.9,1.1,1.2,x,.62,32.55);bx(mBlack,1.95,.08,1.25,x,1.2,32.55,0,.06);for(const s of[-1,1])cy(mBlack,.08,.08,.05,x+s*.8,.08,32.1,10,PI/2)}sol(-24.35,-19.8,31.9,33.35);
-  [mBinG,mBinG,mBinG,mBinB].forEach((c,i)=>{const z=29.25+i*.72;bx(c,.62,.95,.62,-23.95,.5,z);bx(c,.68,.06,.68,-23.95,1.0,z)});sol(-24.35,-23.6,28.85,31.9);
-  [mBinG,mBinG].forEach((c,i)=>{const x=-19.4+i*.7;bx(c,.62,.95,.62,x,.5,32.9);bx(c,.68,.06,.68,x,1.0,32.9)});
-  hp(6,2,5,-21.3,1,31.1,'wtr','Trash corral','Trash and green bins come out here at the end of the night')}
- /* staff parking on the east end, past the Ocean Room */
- {bx(mAsph,17.4,.04,12.8,84.6,-.004,28.2);for(let x=77.5;x<89;x+=2.7)for(const z of[24.4,31.6])bx(mWhite,.1,.045,4.4,x,-.001,z);
-  bx(mConc,.3,.5,12.8,93.15,.25,28.2);sol(93,93.3,21.8,33.6);
-  bx(tr,3.3,2.6,4,91.15,1.3,31.4);bx(mRoof,3.7,.12,4.4,91.15,2.66,31.4);bx(dr,.05,2,.9,89.48,1,30.6);bx(mNavy,.05,.8,1,89.48,1.6,32.3);sol(89.5,92.8,29.4,33.4);
-  for(const z of[33.2]){cy(mSteelD,.04,.04,2.2,76.6,1.1,z,8);const sg=text(256,192,(g,w,h)=>{g.fillStyle='#f6f6f3';g.fillRect(0,0,w,h);g.fillStyle='#1d4f91';g.fillRect(8,8,w-16,h-16);g.fillStyle='#fff';g.font='800 56px Figtree,Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('STAFF',w/2,h*.36);g.font='700 34px Figtree,Arial';g.fillText('PARKING ONLY',w/2,h*.68)});bx(sg,.04,.6,.8,76.6,2.0,z,PI)}
-  [[78.85,24.4,'#3a3f45'],[81.55,31.6,'#e9ebee'],[86.95,24.4,'#7c1f22'],[78.85,31.6,'#5b6f7a']].forEach((a,i)=>car(a[0],a[1],a[2],i%2?PI:0))}
+ /* storage building on the east end past the Ocean Room: kitchen and paper storage and backups downstairs, apartments up top */
+ {const x0=94.3,x1=102.7,z0=21.8,z1=34.6,xm=(x0+x1)/2,zm=(z0+z1)/2,D=z1-z0,F=x0;bx(mConc,x1-x0+1,.3,D+.6,xm,-.12,zm);bx(dk,x1-x0,3.2,D,xm,1.55,zm);bx(tr,x1-x0+.1,.2,D+.1,xm,3.2,zm);bx(dk,x1-x0,2.9,D,xm,4.75,zm);bx(tr,x1-x0+.2,.25,D+.2,xm,6.25,zm);bx(M('#4a4e53',.9),x1-x0-.2,.05,D-.2,xm,6.2,zm);
+  ['KITCHEN STORAGE','PAPER STORAGE'].forEach((t,i)=>{const z=23.5+i*3.4;bx(tr,.06,2.7,3.1,F-.03,1.3,z);bx(M('#c9ccd0',.5,.3),.05,2.5,2.8,F-.06,1.25,z);for(let k=0;k<9;k++)bx(mSteelD,.03,.025,2.8,F-.09,.18+k*.28,z);bx(lab(t),.04,.4,1.6,F-.08,2.85,z,-PI/2)});
+  bx(dr,.05,2.1,.95,F-.06,1.05,28.75);bx(lab('BACKUPS'),.04,.3,1,F-.08,2.4,28.75,-PI/2);bx(mCan,.1,.12,.18,F-.1,2.5,25.2);bx(mCan,.1,.12,.18,F-.1,2.5,28.75);
+  for(let z=z0+1.2;z<z1-.6;z+=3.1){bx(tr,.06,1.35,1.6,F-.03,4.8,z);bx(mNavy,.06,1.12,1.38,F-.06,4.8,z);bx(tr,.07,1.12,.06,F-.08,4.8,z)}
+  for(let x=x0+1.4;x<x1-.6;x+=3)bx(tr,1.4,1.2,.06,x,4.8,z1+.03);
+  bx(mConc,1.1,.15,D,F-.55,3.25,zm);for(let z=z0;z<=z1;z+=1.6)bx(tr,.06,1,.06,F-1.05,3.8,z);bx(tr,.08,.07,D,F-1.05,4.3,zm);
+  bx(mConc,5.12,.16,1,x0+2.2,1.62,z1+.55,0,0,.675);bx(tr,5.12,.06,.06,x0+2.2,2.55,z1+1.05,0,0,.675);sol(F-.1,F+.06,z0,z1);
+  hp(.3,6,D,F-.2,3,zm,'wbld','Storage building','Kitchen and paper storage and backups downstairs, apartments up top')}
+ /* trash and green bin corral in the corner by PCH, where everything goes out at the end of the night */
+ {const wl=(a,b,e,f)=>{bx(blk,b-a,1.8,f-e,(a+b)/2,.9,(e+f)/2);bx(tr,b-a+.04,.06,f-e+.04,(a+b)/2,1.83,(e+f)/2);sol(a,b,e,f)};bx(mConc,5.7,.06,4.4,91.45,.0,31.4);
+  wl(88.6,94.3,33.35,33.6);wl(91.3,94.3,29.2,29.45);
+  for(const x of[90.6,92.6]){bx(dGr,1.9,1.1,1.2,x,.62,32.55);bx(mBlack,1.95,.08,1.25,x,1.2,32.55,0,.06);for(const s of[-1,1])cy(mBlack,.08,.08,.05,x+s*.8,.08,32.1,10,PI/2)}sol(89.6,93.6,31.9,33.35);
+  [mBinG,mBinG,mBinB].forEach((c,i)=>{const z=29.85+i*.72;bx(c,.62,.95,.62,93.75,.5,z);bx(c,.68,.06,.68,93.75,1.0,z)});sol(93.4,94.3,29.45,31.7);
+  bx(mBinG,.62,.95,.62,88.95,.5,32.9);bx(mBinG,.68,.06,.68,88.95,1.0,32.9);
+  hp(5.6,2,4.2,91.5,1,31.4,'wtr','Trash corral','Trash and green bins come out here at the end of the night')}
+ bx(mAsph,18.4,.04,12.8,85.1,-.004,28.2);
+ /* staff parking on the west end, past the Barefoot Bar */
+ {bx(tr,3,2.6,4,-22.9,1.3,31.4);bx(mRoof,3.4,.12,4.4,-22.9,2.66,31.4);bx(dr,.05,2,.9,-21.38,1,30.6);bx(mNavy,.05,.8,1,-21.38,1.6,32.3);sol(-24.6,-21.4,29.4,33.6);
+  const sg=text(256,192,(g,w,h)=>{g.fillStyle='#f6f6f3';g.fillRect(0,0,w,h);g.fillStyle='#1d4f91';g.fillRect(8,8,w-16,h-16);g.fillStyle='#fff';g.font='800 56px Figtree,Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('STAFF',w/2,h*.36);g.font='700 34px Figtree,Arial';g.fillText('PARKING ONLY',w/2,h*.68)});cy(mSteelD,.04,.04,2.2,-7.9,1.1,33.2,8);bx(sg,.04,.6,.8,-7.9,2.0,33.2,0);
+  [[-18.65,32,'#3a3f45'],[-10.55,32,'#e9ebee']].forEach((a,i)=>car(a[0],a[1],a[2],i?PI:0))}
  /* PCH frontage: wooden posts, the pole sign with its surfboards, yellow bollards and cones */
  for(let x=-24;x<93;x+=1.5){if(x>27&&x<36.5||x>61.5&&x<69)continue;bx(mBeam,.22,.75,.22,x,.37,34.9);bx(mKoaD,.24,.04,.24,x,.76,34.9)}
  {const X=26.2,Z=35.5;cy(M('#e8e4da',.6),.13,.15,6.4,X,3.2,Z,12);bx(mConc,.7,.25,.7,X,.12,Z);
@@ -2227,11 +2226,11 @@ const car=(x,z,c2,r=0)=>{const L=loc(x,z,r),b=M(c2,.25,.5),g=mNavy;L(b,1.8,.55,4
   hp(1.4,8,1.4,X,4,Z,'pole',"Duke's sign","Dinner · Bar, Lunch · Brunch, Banquets")}
  /* white flex posts lining the drives in and out */
  const flex=(x,z)=>{cy(mBlack,.1,.1,.03,x,.015,z,10);cy(fx,.04,.045,.95,x,.49,z,8);for(const y of[.72,.84])cy(rf,.048,.048,.05,x,y,z,8)};
- for(let z=29.6;z<34.5;z+=1.2)for(const x of[27.2,36.3,61.4,69.2])flex(x,z);for(let z=29.6;z<33.5;z+=1.2)flex(75.9,z);
+ for(let z=29.6;z<34.5;z+=1.2)for(const x of[27.2,36.3,61.4,69.2])flex(x,z);for(let z=29.6;z<33.5;z+=1.2)flex(-7.9,z);
  /* the A-frame by the front walk */
  {const am=text(256,320,(g,w,h)=>{g.fillStyle='#fbfaf6';g.fillRect(0,0,w,h);g.strokeStyle='#16334f';g.lineWidth=8;g.strokeRect(10,10,w-20,h-20);g.fillStyle='#16334f';g.textAlign='center';g.textBaseline='middle';g.font='600 30px Figtree,Arial';g.fillText('Welcome to',w/2,64);g.font='800 62px Georgia,serif';g.fillText("DUKE'S",w/2,128);g.fillStyle='#b81f24';g.font='800 34px Figtree,Arial';g.fillText('Entrance →',w/2,222)});
   const x=36.4,z=21.7;bx(am,.8,1.05,.04,x,.55,z+.12,0,-.2);bx(am,.8,1.05,.04,x,.55,z-.12,PI,-.2);sol(x-.45,x+.45,z-.35,z+.35)}
- for(const[x,z,h]of[[-10,35.3,9],[12,35.3,10],[24.2,36,8.5],[48,35.3,9.5],[74,35.3,10],[90,35.3,9]])palm(x,z,h)}
+ for(const[x,z,h]of[[-10,35.3,9],[12,35.3,10],[24.2,36,8.5],[48,35.3,9.5],[74,35.3,10],[86,35.3,9]])palm(x,z,h)}
 /* hills across the highway */
 {const g=new THREE.PlaneGeometry(420,120,60,14);g.rotateX(-PI/2);const P=g.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),t=(P.getZ(i)+60)/120;P.setY(i,Math.max(0,t*1.6-.05)**.8*(26+Math.sin(x*.05)*9+Math.sin(x*.13+1)*4)+Math.sin(x*.4+t*9)*1.2*t)}const n=g.toNonIndexed();n.computeVertexNormals();put(n,mHill,20,-.2,112)}
 /* riprap below the whole building and the patio */
@@ -2245,7 +2244,7 @@ const room=(x,z)=>rooms.find(r=>x>=r.x0&&x<r.x1&&z>=r.z0&&z<r.z1)||rooms[rooms.l
 const lit=(r,x)=>r.lt||(r.n==='Dining room'||r.n==='Hallway'?[[x-4,2.8,1],[x+4,2.8,1],[x,2.6,6],[x+2,2.6,9]]:r.n==='Kitchen'?[[x-3.5,2.5,12.2],[x+.5,2.5,12],[x+4,2.5,12.2],[x,2.5,14.9]]:r.n==='Parking lot'?[[4.2,2.7,12.6],[41.8,2.9,18],[x-3,4,16],[x+4,4,17]]:null);
 /* floor height: the Barefoot Bar and dining room sit lower than the lobby side, with ramps by 302, by the slatted screen and by 311; the hallway ramps down to the Barefoot Bar */
 const fl=(x,z)=>{const k=v=>UP*Math.max(0,Math.min(1,v));if(x>76.3&&x<81.9&&z>4.1&&z<12.7)return 3.6;if(x>72.6&&x<74.2&&z>20.55&&z<22.4)return k((22.25-z)/1.6);if(x>70.3&&x<76.25&&z>PZ-.05&&z<20.7)return UP;if(x>KE-.05&&x<78.5&&z>14.5&&z<17.7)return UP;if(x>KE-.05&&x<80.5&&z>12.7&&z<14.5)return k((80.4-x)/3.2);if(x>71.7&&x<96&&z<SZ+.05)return 0;if(x>KE+.05)return 0;if(z>PZ+.08&&z<PZ+1.15&&x>28.5&&x<31.36)return k((x-28.5)/1.4);if(z>PZ+.08)return x>MR[0]-.1&&x<MR[1]+.1?k((MR[3]-z)/(MR[3]-MR[2])):0;if(x>D1&&z<RZ)return z<SZ?0:(x>C1[0]&&x<C1[1])||(x>C2[0]&&x<C2[1])?k((z-SZ)/(CE-SZ)):UP;if(x>KE)return 0;if(z>=HZ)return z<RZ?k((x-HR[0])/(HR[1]-HR[0])):x>D0?UP:0;if(x<D0)return 0;if(x>PX0&&x<PX1&&z>PLZ)return UP;const r=RAMPS.find(r=>x>r[0]-.1&&x<r[1]+.1&&z>r[2]);return r?k((z-r[2])/((r[3]||HZ)-r[2])):0};
-const oc=(x,z)=>x>71.75&&z>-2.45&&z<33.6&&(x<92.05||(x<94&&z>-1&&z<20.1)||(x<99&&z>21.6))&&!(x<82.1&&z>3.95&&z<12.85)&&!(x>76.15&&x<80.45&&z>14.35&&z<17.85&&!(x<78.45&&z>14.55&&z<17.65))&&!(x>76.15&&x<78.45&&z>17.55&&z<21.6);
+const oc=(x,z)=>x>71.75&&z>-2.45&&z<33.6&&(x<92.05||(x<94&&z>-1&&z<20.1)||(x<94.1&&z>21.6))&&!(x<82.1&&z>3.95&&z<12.85)&&!(x>76.15&&x<80.45&&z>14.35&&z<17.85&&!(x<78.45&&z>14.55&&z<17.65))&&!(x>76.15&&x<78.45&&z>17.55&&z<21.6);
 const upO=(x,z)=>x>76.65&&x<81.55&&z>4.45&&z<12.35;
 const ok=(x,z)=>x>-24.6&&x<BR&&z>-2.45&&z<33.6&&!(x<W+.2&&x>-23.2&&z<sl(x)+.28)&&!(x<-22.75&&z<HZ)&&!(x>BR-.3&&z<RZ+.2)||oc(x,z)||upO(x,z);
 /* crew on station and where they look */
@@ -4532,7 +4531,7 @@ function nightsTick(dt){afTick(dt);oevTick(dt);drillTick();if((NX.ct=(NX.ct||0)-
 window.__NXT={NX,get G(){return G},order,est,D,take,swap86,finish,clStart,use,title,drillGo,goUp,get FOOD(){return FOOD},evBuild};
 
 /* version check: shows the build on the menu and offers a reload when a newer one is live */
-const BUILD='Dec 19 00:32';
+const BUILD='Dec 19 00:42';
 function verTag(){const t=$('#title .in, #title');if(t&&!$('#vtag')){const e=document.createElement('div');e.id='vtag';e.textContent='Version '+BUILD;t.append(e)}}
 setInterval(verTag,1500);
 async function verCheck(){if(!/^https?:/.test(location.protocol)||/claude/.test(location.host))return;try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==BUILD&&!$('#vnew')){const e=document.createElement('button');e.id='vnew';e.textContent='New version ready · tap to reload';e.onclick=()=>location.reload();document.body.append(e)}}catch{}}
@@ -4617,7 +4616,7 @@ function carWire(){$('#cgo0')&&($('#cgo0').onclick=carGo);$('#cpg')&&($('#cpg').
 function myCar(){if(G.train&&!G.tour)return;const s=SHOP.find(x=>x.k===LIFE().car),c=s?.car||'#c9ccd0',T=THREE,g=new T.Group(),b=new T.MeshStandardMaterial({color:c,roughness:.3,metalness:.5}),gl=new T.MeshStandardMaterial({color:'#1c2630',roughness:.1,metalness:.6}),tr=new T.MeshStandardMaterial({color:'#151515',roughness:.8});
  const bx=(w,h,d,m,x,y,z)=>{const q=new T.Mesh(new T.BoxGeometry(w,h,d),m);q.position.set(x,y,z);g.add(q);return q};bx(1.8,.6,4.3,b,0,.62,0);bx(1.55,.55,s?.nm==='Jeep'?2.4:2.1,gl,0,1.18,s?.nm==='Tacoma'?.7:-.1);if(s?.nm==='Tacoma')bx(1.7,.35,1.5,b,0,.98,-1.3);
  for(const[x,z]of[[-.85,1.35],[.85,1.35],[-.85,-1.35],[.85,-1.35]]){const w=new T.Mesh(new T.CylinderGeometry(.34,.34,.24,16),tr);w.rotation.z=Math.PI/2;w.position.set(x,.34,z);g.add(w)}
- g.position.set(84.25,0,31.6);g.rotation.y=0;nxAdd(g);const h=new T.Mesh(new T.BoxGeometry(2,1.6,4.4),new T.MeshBasicMaterial({visible:false}));h.position.y=.8;g.add(h);h.userData.pick={type:'table',id:'mycar',label:'Your '+(s?.nm||'Prius'),sub:'Parked by the employee door'};S.picks.push(h)}
+ g.position.set(-15.95,0,32);g.rotation.y=0;nxAdd(g);const h=new T.Mesh(new T.BoxGeometry(2,1.6,4.4),new T.MeshBasicMaterial({visible:false}));h.position.y=.8;g.add(h);h.userData.pick={type:'table',id:'mycar',label:'Your '+(s?.nm||'Prius'),sub:'Parked by the employee door'};S.picks.push(h)}
 
 window.__CAR={carGo,carPage,homePage,carPromote,carFinish,CAR,LIFE,title,get G(){return G},finish};
 /* ===== arcade.js: Overcooked / Diner Dash layer on the floor and kitchen jobs (Kai, Dec 18) =====
