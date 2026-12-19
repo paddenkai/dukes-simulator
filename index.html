@@ -1766,6 +1766,47 @@ const TAPS=[/Blonde/,/Ultra/,/Estrella/,/Premium/,/Big Swell/,/Stone/,/Hazy/,/Bi
 const drafts=Object.values(INV).filter(v=>v.k==='draft').sort((a,b)=>TAPS.findIndex(r=>r.test(a.n))-TAPS.findIndex(r=>r.test(b.n)));
 return{INV,GLASSES,DR,drafts,RIMS,misses,accepts,callFor,grade,ideal,priceN,fmt:f}}
 if(typeof module!=='undefined')module.exports={buildBar};
+/* ===== cars.js: one detailed car model for the whole game (lot, valet, your car, the drive). Rounded body, glass, roof, real wheels with rims, lights, bumpers, mirrors (Kai, Dec 19) =====
+   Front is +z. carGeo(THREE,kind,color) -> merged geometry with vertex colours; carMesh(THREE,kind,color) -> ready mesh. */
+const CARK={
+ sedan:{L:4.55,W:1.84,r:.34,wf:1.38,wr:-1.38,body:[[2.28,.32],[2.32,.62],[2.05,.84],[1.0,.96],[-1.6,.98],[-2.2,.92],[-2.3,.62],[-2.25,.32]],glass:[[1.05,.92],[.35,1.38],[-.85,1.4],[-1.55,.94]],roof:[[.42,1.32],[.33,1.42],[-.86,1.44],[-.98,1.33]],bp:-.25},
+ suv:{L:4.75,W:1.95,r:.4,wf:1.45,wr:-1.45,body:[[2.33,.42],[2.37,.82],[2.0,1.05],[1.2,1.12],[-2.25,1.14],[-2.37,1.0],[-2.36,.42]],glass:[[1.25,1.08],[.55,1.68],[-2.1,1.7],[-2.29,1.12]],roof:[[.6,1.62],[.5,1.77],[-2.15,1.79],[-2.24,1.64]],bp:-.4,rack:1},
+ truck:{L:5.3,W:2.0,r:.42,wf:1.75,wr:-1.6,body:[[2.6,.44],[2.64,.95],[2.3,1.12],[1.3,1.16],[-2.62,1.16],[-2.66,.44]],glass:[[1.32,1.1],[.75,1.72],[-.45,1.74],[-.56,1.1]],roof:[[.8,1.65],[.71,1.8],[-.46,1.82],[-.52,1.67]],bed:1},
+ work:{L:5.3,W:2.0,r:.42,wf:1.75,wr:-1.6,body:[[2.6,.44],[2.64,.95],[2.3,1.12],[1.3,1.16],[-2.62,1.16],[-2.66,.44]],glass:[[1.32,1.1],[.75,1.72],[-.45,1.74],[-.56,1.1]],roof:[[.8,1.65],[.71,1.8],[-.46,1.82],[-.52,1.67]],box:1},
+ van:{L:4.6,W:1.86,r:.36,wf:1.55,wr:-1.5,body:[[2.3,.38],[2.33,1.05],[-2.3,1.06],[-2.31,.38]],glass:[[2.29,1.0],[2.16,1.62],[-2.26,1.63],[-2.29,1.0]],roof:[[2.19,1.57],[2.1,1.99],[-2.27,2.0],[-2.31,1.57]],rc:'#e9e4d6',bp:.2,flat:1},
+ coupe:{L:4.75,W:1.88,r:.35,wf:1.45,wr:-1.45,body:[[2.38,.3],[2.42,.56],[2.0,.8],[.6,.88],[-1.8,.92],[-2.35,.82],[-2.4,.5],[-2.35,.3]],glass:[[.65,.84],[-.05,1.22],[-.95,1.24],[-1.75,.88]],roof:[[0,1.16],[-.08,1.27],[-.96,1.28],[-1.12,1.17]]},
+ hatch:{L:3.85,W:1.74,r:.32,wf:1.25,wr:-1.2,body:[[1.92,.34],[1.95,.72],[1.5,.9],[.8,.95],[-1.9,.97],[-1.95,.34]],glass:[[.85,.9],[.35,1.36],[-1.75,1.38],[-1.88,.94]],roof:[[.38,1.31],[.31,1.44],[-1.78,1.45],[-1.87,1.32]],rc:'#f2f0ea',bp:-.45},
+ prius:{L:4.48,W:1.76,r:.33,wf:1.35,wr:-1.35,body:[[2.22,.32],[2.26,.6],[1.95,.82],[1.05,.92],[-2.15,.96],[-2.24,.82],[-2.24,.32]],glass:[[1.1,.88],[.15,1.42],[-.75,1.46],[-2.15,.98]],roof:[[.18,1.37],[.08,1.48],[-.75,1.51],[-1.05,1.44]],bp:-.35},
+ jeep:{L:4.3,W:1.9,r:.44,wf:1.3,wr:-1.3,body:[[2.1,.5],[2.15,1.05],[1.0,1.12],[-2.1,1.12],[-2.15,.5]],glass:[[1.0,1.08],[.86,1.74],[-2.04,1.75],[-2.1,1.08]],roof:[[.92,1.69],[.86,1.86],[-2.07,1.86],[-2.11,1.69]],rc:'#1c1d1f',spare:1,flat:1,rd:.05}};
+const CARKS=['sedan','suv','hatch','coupe','sedan','suv','truck','prius','van','jeep'];
+const carC=(T,c)=>Array.isArray(c)?c:(()=>{const k=new T.Color(c);return[k.r,k.g,k.b]})();
+function carShape(T,pts,r){const s=new T.Shape(),n=pts.length,P=i=>pts[(i+n)%n];for(let i=0;i<n;i++){const a=P(i-1),b=P(i),c=P(i+1),d1=Math.hypot(b[0]-a[0],b[1]-a[1]),d2=Math.hypot(c[0]-b[0],c[1]-b[1]),k1=Math.min(r,d1/2.2)/d1,k2=Math.min(r,d2/2.2)/d2,p=[b[0]+(a[0]-b[0])*k1,b[1]+(a[1]-b[1])*k1],q=[b[0]+(c[0]-b[0])*k2,b[1]+(c[1]-b[1])*k2];if(i===0)s.moveTo(p[0],p[1]);else s.lineTo(p[0],p[1]);s.quadraticCurveTo(b[0],b[1],q[0],q[1])}s.closePath();return s}
+/* side profile extruded across the width, rounded edges */
+function carEx(T,pts,w,r,bv){const g=new T.ExtrudeGeometry(carShape(T,pts,r),{depth:Math.max(.02,w-2*bv),bevelEnabled:bv>0,bevelThickness:bv,bevelSize:bv*.8,bevelSegments:3,curveSegments:6});g.rotateY(-Math.PI/2);g.translate((w-2*bv)/2,0,0);return g.toNonIndexed()}
+const CARGC=new Map();
+function carGeo(T,kind,col){const key=kind+'|'+col;if(CARGC.has(key))return CARGC.get(key);const K=CARK[kind]||CARK.sedan,B=carC(T,col),W=K.W,h=W/2,L=[];
+ const hx=x=>carC(T,x),GL=hx('#0d1318'),TI=hx('#1b1b1d'),RIM=hx('#b7bbc0'),AR=hx('#050505'),LT=hx('#fff6de'),TL=hx('#b0141a'),TR=hx('#1d1e20'),PL=hx('#eeeeea'),RC=K.rc?hx(K.rc):B;
+ const box=(w,ht,d,x,y,z,c)=>L.push([new T.BoxGeometry(w,ht,d).translate(x,y,z).toNonIndexed(),c]);
+ const cyl=(r1,r2,ht,x,y,z,c,s=18)=>L.push([new T.CylinderGeometry(r1,r2,ht,s).rotateZ(Math.PI/2).translate(x,y,z).toNonIndexed(),c]);
+ L.push([carEx(T,K.body,W,K.rd??.16,.05),B]);L.push([carEx(T,K.glass,W-.3,K.flat?.04:.12,.04),GL]);L.push([carEx(T,K.roof,W-.24,.06,.04),RC]);
+ const zs=K.body.map(p=>p[0]),zf=Math.max(...zs),zb=Math.min(...zs),yb=Math.min(...K.body.map(p=>p[1])),yt=Math.max(...K.body.map(p=>p[1]));
+ /* pillars between the windows */
+ if(K.bp!=null){const g0=K.glass,top=Math.min(g0[1][1],g0[2][1])-.04;box(W-.27,top-yt+.06,.14,0,(top+yt)/2,K.bp,RC===B?B:B)}
+ /* wheels: dark arch, tyre, rim with spokes, hub */
+ for(const z of[K.wf,K.wr])for(const s of[-1,1]){cyl(K.r+.07,K.r+.07,W+.012,0,K.r,z,AR,20);cyl(K.r,K.r,.27,s*(h-.1),K.r,z,TI,22);cyl(K.r*.66,K.r*.66,.02,s*(h+.03),K.r,z,RIM,20);cyl(K.r*.54,K.r*.54,.02,s*(h+.038),K.r,z,hx('#2c2f33'),20);for(let i=0;i<5;i++){const a=i*Math.PI*2/5,g=new T.BoxGeometry(.03,K.r*.54,.075);g.translate(0,K.r*.27,0);g.rotateX(a);g.translate(s*(h+.045),K.r,z);L.push([g.toNonIndexed(),RIM])}cyl(.07,.07,.04,s*(h+.05),K.r,z,RIM,10)}
+ /* lights, grille, bumpers, plate, mirrors, door seams */
+ const yl=Math.min(yt-.12,yb+(K.flat?.32:.36));for(const s of[-1,1]){box(.42,.13,.08,s*(h-.3),yl,zf-.02,LT);box(.4,.12,.08,s*(h-.28),yl+.04,zb+.02,TL);box(.05,.12,.42,s*(h-.02),yt-.18,(K.glass[0][0]+.1),B);box(.16,.1,.05,s*(h+.08),(K.glass[0][1]+.14),K.glass[0][0]-.1,B);box(.012,yt-yb-.28,.02,s*(h+.003),(yt+yb)/2,(K.bp??-.3)+.02,TR)}
+ box(W-.9,.12,.05,0,yl-.02,zf-.01,TR);box(W-.06,.16,.16,0,yb+.08,zf-.04,TR);box(W-.06,.16,.16,0,yb+.08,zb+.04,TR);box(.5,.13,.02,0,yb+.3,zb-.005,PL);box(.5,.13,.02,0,yb+.08,zf+.045,PL);
+ if(K.bed){box(W-.36,.05,2.05,0,yt-.03,-1.55,TR);box(W-.3,.06,.08,0,yt-.02,-.55,B)}
+ if(K.box){box(W+.04,.95,2.2,0,yt+.48,-1.55,hx('#f4f5f3'));for(const s of[-1,1])box(.02,.5,1.6,s*(h+.03),yt+.45,-1.55,hx('#d9dcdf'))}
+ if(K.rack)for(const s of[-1,1])box(.05,.05,1.9,s*(h-.32),Math.max(...K.roof.map(p=>p[1]))+.04,-.6,TR);
+ if(K.spare)L.push([new T.CylinderGeometry(.38,.38,.26,18).rotateX(Math.PI/2).translate(0,yt-.05,zb-.16).toNonIndexed(),TI]);
+ /* merge */
+ let n=0;for(const[g]of L)n+=g.attributes.position.count;const P=new Float32Array(n*3),N=new Float32Array(n*3),C=new Float32Array(n*3);let o=0;for(const[g,c]of L){const p=g.attributes.position,q=g.attributes.normal;for(let i=0;i<p.count;i++,o++){P[o*3]=p.getX(i);P[o*3+1]=p.getY(i);P[o*3+2]=p.getZ(i);N[o*3]=q.getX(i);N[o*3+1]=q.getY(i);N[o*3+2]=q.getZ(i);C[o*3]=c[0];C[o*3+1]=c[1];C[o*3+2]=c[2]}}
+ const G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(P,3));G.setAttribute('normal',new T.BufferAttribute(N,3));G.setAttribute('color',new T.BufferAttribute(C,3));G.computeBoundingSphere();CARGC.set(key,G);return G}
+let CARM=null;
+function carMat(T){return CARM??=new T.MeshPhysicalMaterial({vertexColors:true,roughness:.32,metalness:.35,clearcoat:.9,clearcoatRoughness:.08})}
+function carMesh(T,kind,col){const m=new T.Mesh(carGeo(T,kind,col),carMat(T));m.castShadow=true;m.receiveShadow=true;return m}
 /* ---------- The rest of Duke's, around the bar. Metres. x+ east, z+ parking lot, z- ocean ---------- */
 function buildHouse(c){
 const{THREE,sc,tex,wood,M,pick,print,lite,sr,mKoa,mKoaD,mWhite,mSteel,mSteelD,mNavy,mBlack,mCeil,tGeo,tTile}=c,PI=Math.PI,V3=THREE.Vector3;
@@ -2050,7 +2091,7 @@ Zn.v='oc';if(!window.__noOc){YO=0;const A=71.7,X1=92,ZN=N,ZS=21.5,LX=82,CZ0=12.8
  const wz=(a,b,skip=[])=>{const o=[];for(let x=a+.5;x<b-1.2;x+=1.55)if(!skip.some(s=>x<s[1]&&x+1.25>s[0]))o.push([x,x+1.25,'win']);return o};
  wall(A,ZN,X1,ZN,{inn:mKoa,out:mGray,side:1,h:3.2,ops:wz(A,X1),trim:mKoaD});
  const bd=[[6.6,8.2],[14.6,16.2]];wall(X1,ZN,X1,ZS,{inn:mKoa,out:mGray,side:-1,h:3.2,ops:[...wz(ZN,ZS,bd),...bd.map(d=>[...d,'door'])],trim:mKoaD});for(const d of bd)leaves(0,X1,d[0],d[1],1,mKoaD);
- wall(RX0,ZS,X1,ZS,{inn:mKoa,out:mGray,side:-1,h:3.2,ops:[...wz(LX,X1,[[87.6,89.4]]),[87.8,89.2,'door']],trim:mKoaD});
+ wall(RX0,ZS,X1,ZS,{inn:mKoa,out:mWhite,side:-1,h:3.2,ops:[...wz(LX,X1,[[87.6,89.4]]),[87.8,89.2,'door']],trim:mKoaD});
  /* inside corner of the L, and the hallway from the kitchen */
  wall(A,SZ,LX,SZ,{inn:mKoa,out:mGray,side:-1,h:3.2,ops:[]});wall(LX,SZ,LX,CZ0,{inn:mKoa,out:mGray,side:1,h:3.2,ops:[]});
  wall(76.2,CZ0,LX,CZ0,{inn:mPaint,out:mGray,side:1,h:3.6,ops:[]});wall(76.2,CZ1,HX,CZ1,{inn:mPaint,out:mGray,side:-1,h:3.6,ops:[]});
@@ -2187,35 +2228,44 @@ up(W,E,3.2,S);YO=UP;up(E,59.3,7.4,PZ);YO=0;bx(mRoof,E-W,.14,6.1,(E+W)/2,3.42,.2)
  for(const s of[-1,1])for(let i=0;i<5;i++)sp(M(i%2?'#3e7d3a':'#4f8f3f',.75),.32+(i%2)*.08,x+s*(4.3+i*.55),.25,20.6+(i%2)*.2,10)}
 for(const[x,z,h]of[[1,17.4,10],[7.6,17.2,11],[-5,18,8],[20,18.4,9],[36.6,18.2,9.5],[50,18.4,10],[-21,17,9]])palm(x,z,h);
 for(const[x,z]of[[-.6,13.4],[-2,13.6],[-3.6,13.4],[-5.4,13.6],[-7.4,13.4],[9.2,18.4],[14,18.4],[17,18.3],[21,18.5],[25,18.3],[26,18.6],[47,18.5],[51,18.4],[55,18.5],[62,18.2],[66,18.5],[71,18.3],[-12,10],[-15,10.4],[-19,10]])plant(x,z,1,null,1);
-const car=(x,z,c2,r=0)=>{const L=loc(x,z,r),b=M(c2,.25,.5),g=mNavy;L(b,1.8,.55,4.3,0,.6,0);L(g,1.55,.5,2.1,0,1.1,-.15);L(b,1.5,.06,1.9,0,1.37,-.15);for(const a of[-.8,.8])for(const q of[-1.35,1.35])L(mBlack,.22,.62,.62,a,.32,q);L(mCan,.35,.12,.04,-.6,.68,2.15);L(mCan,.35,.12,.04,.6,.68,2.15);L(mRedC,.4,.12,.04,-.6,.7,-2.15);L(mRedC,.4,.12,.04,.6,.7,-2.15);sol(x-.95,x+.95,z-2.2,z+2.2)};
+let carN=0;const car=(x,z,c2,r=0,k)=>{const m=carMesh(THREE,k||CARKS[carN++%CARKS.length],c2);m.position.set(x,0,z);m.rotation.y=r;sc.add(m);sol(x-.95,x+.95,z-2.2,z+2.2)};
 [[-13.2,22,'#e9ebee'],[-7.8,22,'#23262b'],[-2.4,22,'#7c1f22'],[13.8,22,'#c9ccd0'],[16.5,22,'#1c3a5e'],[27.3,22,'#f1efe8'],[39.85,32,'#3a3f45'],[43.5,32,'#8a9aa5'],[54.3,22,'#22303c'],[59.7,22,'#d9d4c6'],[5.7,32,'#e5e7e9'],[0.3,32,'#5b1c1c']].forEach((a,i)=>car(a[0],a[1],a[2],i%3?0:PI));
 /* ===== the lot, from Kai's aerial and street photos: storage building with apartments up top on the west end, trash and green bin corral by PCH, staff parking on the east end, the pole sign, posts and bollards ===== */
 {const dk=M('#3b3f44',.85),tr=M('#f2efe8',.6),fx=M('#f6f6f3',.45),org=M('#f26a1b',.6),rf=M('#c9d1d6',.2,.6),blk=M('#b9b2a5',.9),dGr=M('#2c4a3a',.6),dr=M('#5a6068',.6),
  lab=t=>text(256,64,(g,w,h)=>{g.fillStyle='#f2efe8';g.fillRect(0,0,w,h);g.fillStyle='#1d2228';g.font='800 30px Figtree,Arial';g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2+2)}),
  hp=(w,h,d,x,y,z,id,l,s)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),hid);b.position.set(x,y,z);sc.add(b);pick(b,'table',id,l,s)};
- /* storage building on the east end past the Ocean Room: kitchen and paper storage and backups downstairs, apartments up top */
- {const x0=94.3,x1=102.7,z0=21.8,z1=34.6,xm=(x0+x1)/2,zm=(z0+z1)/2,D=z1-z0,F=x0;bx(mConc,x1-x0+1,.3,D+.6,xm,-.12,zm);bx(dk,x1-x0,3.2,D,xm,1.55,zm);bx(tr,x1-x0+.1,.2,D+.1,xm,3.2,zm);bx(dk,x1-x0,2.9,D,xm,4.75,zm);bx(tr,x1-x0+.2,.25,D+.2,xm,6.25,zm);bx(M('#4a4e53',.9),x1-x0-.2,.05,D-.2,xm,6.2,zm);
-  ['KITCHEN STORAGE','PAPER STORAGE'].forEach((t,i)=>{const z=23.5+i*3.4;bx(tr,.06,2.7,3.1,F-.03,1.3,z);bx(M('#c9ccd0',.5,.3),.05,2.5,2.8,F-.06,1.25,z);for(let k=0;k<9;k++)bx(mSteelD,.03,.025,2.8,F-.09,.18+k*.28,z);bx(lab(t),.04,.4,1.6,F-.08,2.85,z,-PI/2)});
-  bx(dr,.05,2.1,.95,F-.06,1.05,28.75);bx(lab('BACKUPS'),.04,.3,1,F-.08,2.4,28.75,-PI/2);bx(mCan,.1,.12,.18,F-.1,2.5,25.2);bx(mCan,.1,.12,.18,F-.1,2.5,28.75);
-  for(let z=z0+1.2;z<z1-.6;z+=3.1){bx(tr,.06,1.35,1.6,F-.03,4.8,z);bx(mNavy,.06,1.12,1.38,F-.06,4.8,z);bx(tr,.07,1.12,.06,F-.08,4.8,z)}
-  for(let x=x0+1.4;x<x1-.6;x+=3)bx(tr,1.4,1.2,.06,x,4.8,z1+.03);
-  bx(mConc,1.1,.15,D,F-.55,3.25,zm);for(let z=z0;z<=z1;z+=1.6)bx(tr,.06,1,.06,F-1.05,3.8,z);bx(tr,.08,.07,D,F-1.05,4.3,zm);
-  bx(mConc,5.12,.16,1,x0+2.2,1.62,z1+.55,0,0,.675);bx(tr,5.12,.06,.06,x0+2.2,2.55,z1+1.05,0,0,.675);sol(F-.1,F+.06,z0,z1);
-  hp(.3,6,D,F-.2,3,zm,'wbld','Storage building','Kitchen and paper storage and backups downstairs, apartments up top')}
- /* trash and green bin corral in the corner by PCH, where everything goes out at the end of the night */
- {const wl=(a,b,e,f)=>{bx(blk,b-a,1.8,f-e,(a+b)/2,.9,(e+f)/2);bx(tr,b-a+.04,.06,f-e+.04,(a+b)/2,1.83,(e+f)/2);sol(a,b,e,f)};bx(mConc,5.7,.06,4.4,91.45,.0,31.4);
-  wl(88.6,94.3,33.35,33.6);wl(91.3,94.3,29.2,29.45);
-  for(const x of[90.6,92.6]){bx(dGr,1.9,1.1,1.2,x,.62,32.55);bx(mBlack,1.95,.08,1.25,x,1.2,32.55,0,.06);for(const s of[-1,1])cy(mBlack,.08,.08,.05,x+s*.8,.08,32.1,10,PI/2)}sol(89.6,93.6,31.9,33.35);
-  [mBinG,mBinG,mBinB].forEach((c,i)=>{const z=29.85+i*.72;bx(c,.62,.95,.62,93.75,.5,z);bx(c,.68,.06,.68,93.75,1.0,z)});sol(93.4,94.3,29.45,31.7);
-  bx(mBinG,.62,.95,.62,88.95,.5,32.9);bx(mBinG,.68,.06,.68,88.95,1.0,32.9);
-  hp(5.6,2,4.2,91.5,1,31.4,'wtr','Trash corral','Trash and green bins come out here at the end of the night')}
+ /* the dark gray building past the Ocean Room (Kai's street photos): stepped flat-roof blocks, white-framed windows, a tall hedge along the lot, white service doors, outside stairs with a lattice landing on the PCH end. Kitchen and paper storage and backups downstairs, apartments up top */
+ {const F=94.3,X1=103.2,cap=M('#2c2f33',.8),win=(x,y,z,w,ht,face)=>{bx(tr,.07,ht+.14,w+.14,x+face*.02,y,z);bx(mNavy,.07,ht,w,x+face*.05,y,z);bx(tr,.08,.05,w,x+face*.07,y,z);bx(tr,.08,ht,.05,x+face*.07,y,z)};
+  bx(mConc,X1-F+20,.3,17,(F+X1)/2+9,-.16,28.6);
+  /* three blocks: ocean end, low middle, tall PCH end */
+  for(const[z0,z1,ht,f]of[[21.8,26.2,5.7,F],[26.2,29.6,4.5,F+.9],[29.6,34.4,6.5,F]]){const zm=(z0+z1)/2;bx(dk,X1-f,ht,z1-z0,(f+X1)/2,ht/2-.02,zm);bx(cap,X1-f+.14,.16,z1-z0+.14,(f+X1)/2,ht+.06,zm);bx(M('#4a4e53',.9),.6,.5,.6,(f+X1)/2+1,ht+.3,zm)}
+  for(let z=22.4;z<26;z+=.9)win(F,4.3,z+.35,.8,1.1,-1);bx(dk,.5,.25,4.4,F-.25,3.5,24);
+  for(const z of[27.2,28.6])win(F+.9,3.3,z,.9,1.1,-1);
+  for(const z of[30.6,32.2,33.5])win(F,4.6,z,.95,1.25,-1);
+  for(let x=F+1.2;x<X1-.6;x+=1.8){bx(tr,1.14,1.39,.07,x,4.6,34.42);bx(mNavy,1,1.25,.07,x,4.6,34.45);bx(tr,1,.05,.08,x,4.6,34.47);bx(tr,.05,1.25,.08,x,4.6,34.47)}
+  /* outside stairs on the PCH end up to a lattice landing */
+  {const z=34.75;bx(dk,4.6,.2,.9,99.6,1.75,z,0,0,-.72);for(let i=0;i<10;i++)bx(dk,.42,.08,.9,101.7-i*.42,.18+i*.33,z);bx(dk,1.5,.2,1,97,3.35,z);for(let x=96.3;x<=97.8;x+=.25)bx(tr,.04,.9,.04,x,3.9,z+.48);bx(tr,1.5,.06,.06,97,4.35,z+.48);for(let x=96.3;x<97.8;x+=.12)bx(tr,.025,.8,.02,x+.06,3.9,z+.5,0,0,.6)}
+  /* hedge along the lot side, gaps at the two white service doors */
+  const hg=M('#3e6b2f',.95),hg2=M('#4f7d36',.95);for(const[z0,z1]of[[22,23.3],[25.9,34.2]]){bx(hg,1,1.75,z1-z0,F-.5,.87,(z0+z1)/2);for(let z=z0+.2;z<z1;z+=.38){const j=((z*17|0)%5)*.04;sp(z%.76<.38?hg:hg2,.36+j,F-.68,1.62+j,z,7);sp(hg2,.32,F-.98,1.0+j,z+.19,7);sp(hg,.3,F-.98,.45,z,7)}}sol(F-1.05,F,22,23.3);sol(F-1.05,F,25.9,34.4);
+  for(const[z,t]of[[23.95,'KITCHEN STORAGE'],[25.3,'PAPER & BACKUPS']]){bx(tr,.06,2.15,1.02,F-.03,1.07,z);bx(M('#e7e7e3',.5),.05,2.05,.92,F-.06,1.03,z);bx(mSteelD,.03,.04,.3,F-.09,1.05,z+.3);bx(lab(t),.03,.2,.8,F-.08,2.35,z,-PI/2)}bx(mCan,.1,.12,.18,F-.1,2.6,24.6);
+  sol(F-.1,F+.06,21.8,34.4);
+  hp(.3,6,12.6,F-.2,3,28.1,'wbld','Storage building','Kitchen and paper storage and backups downstairs, apartments up top');
+  /* white service pickups parked nose-in at the hedge (no logos) */
+  car(91.2,26.6,'#eef0f1',PI/2,'work');car(91.2,29.4,'#eef0f1',PI/2,'work')}
+ /* trash and green bins behind the gray board fence by PCH */
+ {const gf=M('#8e9297',.85),gfD=M('#73777c',.9),fen=(a,b,z0,z1)=>{const L=Math.hypot(b-a,z1-z0),n=Math.round(L/.16),ry=Math.atan2(-(z1-z0),b-a);for(let i=0;i<n;i++){const t=(i+.5)/n,x=a+(b-a)*t,z=z0+(z1-z0)*t,hh=1.95+((i*7)%3)*.03;bx(i%9?gf:gfD,.15,hh,.03,x,hh/2,z,ry)}for(const y of[.4,1.6])bx(gfD,L,.08,.05,(a+b)/2,y,(z0+z1)/2-.04,ry)};
+  fen(88.6,94.3,33.55,33.55);fen(88.6,88.6,31.8,33.55);fen(94.3,108,35.2,35.2);fen(108,108,35.2,31);sol(88.5,94.3,33.4,33.7);sol(88.45,88.75,31.8,33.6);
+  for(const x of[90.4,92.4]){bx(dGr,1.9,1.1,1.2,x,.62,32.75);bx(mBlack,1.95,.08,1.25,x,1.2,32.75,0,.06)}sol(89.4,93.4,32.1,33.4);
+  [mBinG,mBinG,mBinG,mBinB,mBinG].forEach((c,i)=>{const x=89.4+i*.72;bx(c,.62,.95,.62,x,.5,31.5);bx(c,.68,.06,.68,x,1.0,31.5)});sol(89,93,31.15,31.85);
+  [mBinG,mBinG,mBinG].forEach((c,i)=>{const x=98+i*.75;bx(c,.62,.95,.62,x,.5,34.9);bx(c,.68,.06,.68,x,1.0,34.9)});
+  hp(5.6,2,2.4,91.4,1,32.4,'wtr','Trash corral','Trash and green bins come out here at the end of the night')}
  bx(mAsph,18.4,.04,12.8,85.1,-.004,28.2);
  /* staff parking on the west end, past the Barefoot Bar */
  {bx(tr,3,2.6,4,-22.9,1.3,31.4);bx(mRoof,3.4,.12,4.4,-22.9,2.66,31.4);bx(dr,.05,2,.9,-21.38,1,30.6);bx(mNavy,.05,.8,1,-21.38,1.6,32.3);sol(-24.6,-21.4,29.4,33.6);
   const sg=text(256,192,(g,w,h)=>{g.fillStyle='#f6f6f3';g.fillRect(0,0,w,h);g.fillStyle='#1d4f91';g.fillRect(8,8,w-16,h-16);g.fillStyle='#fff';g.font='800 56px Figtree,Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('STAFF',w/2,h*.36);g.font='700 34px Figtree,Arial';g.fillText('PARKING ONLY',w/2,h*.68)});cy(mSteelD,.04,.04,2.2,-7.9,1.1,33.2,8);bx(sg,.04,.6,.8,-7.9,2.0,33.2,0);
   [[-18.65,32,'#3a3f45'],[-10.55,32,'#e9ebee']].forEach((a,i)=>car(a[0],a[1],a[2],i?PI:0))}
  /* PCH frontage: wooden posts, the pole sign with its surfboards, yellow bollards and cones */
- for(let x=-24;x<93;x+=1.5){if(x>27&&x<36.5||x>61.5&&x<69)continue;bx(mBeam,.22,.75,.22,x,.37,34.9);bx(mKoaD,.24,.04,.24,x,.76,34.9)}
+ {const lg=M('#6d6257',.95),lg2=M('#857867',.95);let k=0;for(let x=-24;x<94;x+=.37){if(x>27&&x<36.5||x>61.5&&x<69)continue;k++;const hh=.85+((k*37)%9)*.05,rr=.13+((k*11)%4)*.015;cy(k%5?lg:lg2,rr,rr+.02,hh,x,hh/2,34.95+((k*3)%2)*.08,8);if(k%23===0)for(const y of[.25,.5])cy(tr,rr+.005,rr+.005,.1,x,y,34.95,8)}}
  {const X=26.2,Z=35.5;cy(M('#e8e4da',.6),.13,.15,6.4,X,3.2,Z,12);bx(mConc,.7,.25,.7,X,.12,Z);
   const rd=text(512,512,(g,w,h)=>{g.fillStyle='#e9a73a';g.beginPath();g.arc(w/2,h/2,252,0,7);g.fill();g.fillStyle='#16334f';g.beginPath();g.arc(w/2,h/2,226,0,7);g.fill();g.fillStyle='#2c8fae';g.beginPath();g.ellipse(w/2,h*.68,190,52,0,0,7);g.fill();g.fillStyle='#fff';g.font='800 124px Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillText("DUKE'S",w/2,h/2-8);g.font='700 42px Figtree,Arial';g.fillStyle='#e9a73a';g.fillText('MALIBU',w/2,h/2+84)});
   const cg=new THREE.CircleGeometry(1.15,40);for(const r of[0,PI])put(cg,rd,X+Math.sin(r)*.08,7.1,Z+Math.cos(r)*.08,r);cy(M('#e9a73a',.4,.4),1.2,1.2,.14,X,7.1,Z,40,PI/2);
@@ -2230,6 +2280,27 @@ const car=(x,z,c2,r=0)=>{const L=loc(x,z,r),b=M(c2,.25,.5),g=mNavy;L(b,1.8,.55,4
  /* the A-frame by the front walk */
  {const am=text(256,320,(g,w,h)=>{g.fillStyle='#fbfaf6';g.fillRect(0,0,w,h);g.strokeStyle='#16334f';g.lineWidth=8;g.strokeRect(10,10,w-20,h-20);g.fillStyle='#16334f';g.textAlign='center';g.textBaseline='middle';g.font='600 30px Figtree,Arial';g.fillText('Welcome to',w/2,64);g.font='800 62px Georgia,serif';g.fillText("DUKE'S",w/2,128);g.fillStyle='#b81f24';g.font='800 34px Figtree,Arial';g.fillText('Entrance →',w/2,222)});
   const x=36.4,z=21.7;bx(am,.8,1.05,.04,x,.55,z+.12,0,-.2);bx(am,.8,1.05,.04,x,.55,z-.12,PI,-.2);sol(x-.45,x+.45,z-.35,z+.35)}
+ /* PCH keeps going past the corner; Las Flores Canyon Rd heads up the hill; the light at the corner */
+ {bx(mAsph,70,.04,14,133,-.01,44);for(const z of[43.8,44.2])bx(mYelS,70,.045,.1,133,-.008,z);bx(mAsph,11,.04,9,114,-.012,55.5);for(let i=0;i<8;i++)bx(mWhite,.5,.046,3.6,109.2+i*1.3,-.006,38.9);
+  const pl=M('#5d5148',.9);cy(pl,.16,.2,10,106.6,5,36.1,10);bx(pl,2.4,.14,.14,106.6,9.2,36.1);
+  cy(M('#7d7f82',.4,.6),.09,.11,5.6,104.4,2.8,36.2,10);bx(M('#7d7f82',.4,.6),.1,.1,3.6,104.4,5.4,37.9);
+  for(const z of[38.4,39.6]){bx(mYelS,.5,1.25,.5,104.4,4.8,z);bx(mBlack,.36,1.05,.08,104.4,4.8,z+.27);for(let i=0;i<3;i++)sp(i?mBlack:M('#ff3b2f',.3,0,{emissive:'#ff2a1a',emissiveIntensity:1.4}),.11,104.4,5.18-i*.36,z+.31,10)}
+  bx(text(128,192,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.strokeStyle='#111';g.lineWidth=6;g.strokeRect(6,6,w-12,h-12);g.fillStyle='#111';g.font='800 30px Figtree,Arial';g.textAlign='center';g.fillText('NO',w/2,130);g.fillText('ON RED',w/2,170);g.strokeStyle='#c81d1d';g.lineWidth=8;g.beginPath();g.arc(w/2,62,34,0,7);g.stroke();g.beginPath();g.moveTo(w/2-24,86);g.lineTo(w/2+24,38);g.stroke()}),.04,.75,.5,104.4,2.3,36.15,PI/2);
+  /* neighbour houses across the creek, generic */
+  bx(M('#d9d4c7',.8),9,8,9,115,4,26);for(let y of[2,5])for(let x=111.5;x<119;x+=2.4){bx(tr,1.2,1.3,.06,x,y,21.47);bx(mNavy,1,1.1,.06,x,y,21.44)}bx(tr,9.4,.25,9.4,115,8.1,26);
+  bx(mConc,9,.3,14,115,-.16,33)}
+ /* the Ocean Room from the lot: white walls under a tile roof, and the pergola entrance with the plants */
+ {const tile=T(1.2,(g,w)=>{g.fillStyle='#8a8476';g.fillRect(0,0,w,w);for(let y=0;y<w;y+=w/10){g.fillStyle='rgba(40,34,28,.35)';g.fillRect(0,y,w,3);for(let x=(y/(w/10))%2*w/16;x<w;x+=w/8){g.fillStyle=`rgba(${120+sr()*40|0},${112+sr()*34|0},${96+sr()*30|0},.55)`;g.fillRect(x+2,y+4,w/8-4,w/10-6)}}},.9);
+  const r=.3066,Lr=7.45;bx(tile,21.6,.16,Lr,82,4.47,18.55,0,r);bx(tr,21.6,.24,.1,82,3.33,22.18);bx(tr,20.4,.42,.08,82,3.4,21.56);
+  for(let x=78.6;x<92;x+=.6)if(!(x>87.6&&x<89.4)&&!(x>82.3&&(x-82.5+1.55*9)%1.55<1.45))bx(tr,.05,3.2,.04,x,1.6,21.53);
+  /* pergola: two white gables, string lights */
+  const P=88.5,z0=21.65,z1=24.6,pw=M('#f1efe9',.7);for(const x of[P-1.9,P,P+1.9])for(const z of[z0+.1,z1]){bx(pw,.2,2.7,.2,x,1.35,z);sol(x-.1,x+.1,z-.1,z+.1)}
+  for(const z of[z0+.1,(z0+z1)/2,z1])for(const s of[-1,1])for(const c of[P-.95,P+.95])bx(pw,1.22,.14,.12,c+s*.47,3.05,z,0,0,-s*.62);
+  for(const x of[P-1.9,P,P+1.9])bx(pw,.12,.18,z1-z0+.4,x,2.72,(z0+z1)/2);for(const c of[P-.95,P+.95])bx(pw,.1,.12,z1-z0+.4,c,3.42,(z0+z1)/2);
+  for(let i=0;i<14;i++)for(const c of[P-.95,P+.95])sp(mBulb,.035,c-.85+i*.13,2.62-Math.sin(i/13*PI)*.18,z1+.02,6);
+  for(const[x,z,s]of[[P-3,22.4,1.3],[P-2.6,23.9,1.1],[P+3,22.4,1.3],[P+2.7,24,1.2],[P-3.4,24.6,1],[P+3.6,23.2,1.1],[P-1.9,25.2,.8],[P+1.9,25.2,.8]])plant(x,z,s,null,1);
+  bx(mLeaf2,3.6,.06,3.2,P-3.1,.0,23.3);bx(mLeaf2,3.6,.06,3.2,P+3.1,.0,23.3);bx(mConc,3.4,.05,3.2,P,.01,23.1);
+  for(const x of[80,83.5,86])plant(x,22.1,.9,null,1)}
  for(const[x,z,h]of[[-10,35.3,9],[12,35.3,10],[24.2,36,8.5],[48,35.3,9.5],[74,35.3,10],[86,35.3,9]])palm(x,z,h)}
 /* hills across the highway */
 {const g=new THREE.PlaneGeometry(420,120,60,14);g.rotateX(-PI/2);const P=g.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),t=(P.getZ(i)+60)/120;P.setY(i,Math.max(0,t*1.6-.05)**.8*(26+Math.sin(x*.05)*9+Math.sin(x*.13+1)*4)+Math.sin(x*.4+t*9)*1.2*t)}const n=g.toNonIndexed();n.computeVertexNormals();put(n,mHill,20,-.2,112)}
@@ -2990,7 +3061,7 @@ const merge=l=>{const p=[],n=[],c=[],ix=[];for(const[g,col]of l){const o=p.lengt
 const palmG=(()=>{const l=[[new THREE.CylinderGeometry(.17,.27,12,6).translate(0,6,0),[.5,.42,.33]]];for(let i=0;i<11;i++){const f=new THREE.PlaneGeometry(.6,3.1,1,4),P=f.attributes.position;for(let k=0;k<P.count;k++){const t=P.getY(k)/3.1+.5;P.setXYZ(k,P.getX(k)*Math.sin(PI*Math.min(1,.15+t*.85)),t*(1.9-t*2.6)*.9+.1,t*2.5)}f.computeVertexNormals();f.rotateY(i*2.4);f.translate(0,12,0);l.push([f,i%2?[.3,.46,.2]:[.24,.38,.17]])}l.push([new THREE.CylinderGeometry(.5,.28,1.7,7).translate(0,11.1,0),[.52,.42,.26]]);return merge(l)})();
 const treeG=merge([[new THREE.CylinderGeometry(.13,.2,3,6).translate(0,1.5,0),[.4,.33,.26]],[new THREE.IcosahedronGeometry(2.1,1).scale(1,.85,1).translate(0,4.4,0),[.25,.38,.18]],[new THREE.IcosahedronGeometry(1.5,1).translate(1,5.4,.5),[.3,.44,.2]]]);
 const bushG=merge([[new THREE.IcosahedronGeometry(1.1,0).scale(1.3,.7,1.1).translate(0,.4,0),[.36,.42,.22]],[new THREE.IcosahedronGeometry(.8,0).translate(1,.4,.4),[.43,.45,.25]]]);
-const carG=(c=[1,1,1])=>{const B=(w,h,d,x,y,z,k)=>[new THREE.BoxGeometry(w,h,d).translate(x,y,z),k],cab=new THREE.BoxGeometry(1.6,.58,2.35),P=cab.attributes.position;for(let i=0;i<P.count;i++)if(P.getY(i)>0){P.setZ(i,P.getZ(i)*.62);P.setX(i,P.getX(i)*.84)}cab.computeVertexNormals();cab.translate(0,1.2,-.2);const l=[B(1.8,.52,4.4,0,.66,0,c),[cab,[.1,.13,.16]],B(1.3,.06,1.36,0,1.5,-.2,c),B(1.82,.14,4.46,0,.46,0,[.13,.13,.14])];for(const x of[-.62,.62]){l.push(B(.36,.12,.05,x,.76,2.21,[1,.97,.86]));l.push(B(.38,.13,.05,x,.8,-2.21,[.75,.07,.06]))}for(const x of[-.8,.8])for(const z of[-1.35,1.38])l.push([new THREE.CylinderGeometry(.33,.33,.24,12).rotateZ(PI/2).translate(x,.33,z),[.06,.06,.07]]);return merge(l)};
+const carG=(c=[1,1,1])=>carGeo(THREE,'sedan',c);
 const mVC=L('#fff',{vertexColors:true,side:THREE.DoubleSide}),mCar=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.25});
 const CC=['#e8eaec','#2a2d31','#8d949a','#b01f24','#1f3c63','#f3f1ea','#4a5157','#6f8fa6','#c8b48a','#39443c'];
 const inst=NS_=>({palm:[],tree:[],bush:[],car:[]}),IN=segs.map(inst),o3=new THREE.Object3D();
@@ -4531,7 +4602,7 @@ function nightsTick(dt){afTick(dt);oevTick(dt);drillTick();if((NX.ct=(NX.ct||0)-
 window.__NXT={NX,get G(){return G},order,est,D,take,swap86,finish,clStart,use,title,drillGo,goUp,get FOOD(){return FOOD},evBuild};
 
 /* version check: shows the build on the menu and offers a reload when a newer one is live */
-const BUILD='Dec 19 00:42';
+const BUILD='Dec 19 01:02';
 function verTag(){const t=$('#title .in, #title');if(t&&!$('#vtag')){const e=document.createElement('div');e.id='vtag';e.textContent='Version '+BUILD;t.append(e)}}
 setInterval(verTag,1500);
 async function verCheck(){if(!/^https?:/.test(location.protocol)||/claude/.test(location.host))return;try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==BUILD&&!$('#vnew')){const e=document.createElement('button');e.id='vnew';e.textContent='New version ready · tap to reload';e.onclick=()=>location.reload();document.body.append(e)}}catch{}}
@@ -4558,8 +4629,8 @@ const SHOP=[
  {k:'linen',n:'Linen button-up',c:110,g:'Clothes',fit:{aloha:null,shirt:'#efe8da'},d:'Malibu on a budget. Off-duty look.'},
  {k:'flannel',n:'Red flannel',c:70,g:'Clothes',fit:{aloha:null,shirt:'#b5363a'},d:'June gloom approved. Off-duty look.'},
  {k:'tee',n:"Duke's staff tee",c:25,g:'Clothes',fit:{aloha:null,shirt:'#131315'},d:'Black, small logo. Off-duty look.'},
- {k:'tacoma',n:'Used Tacoma',c:9000,g:'Car',d:'Room for boards. Parked by the employee door when you work.',car:'#6e7b5a',nm:'Tacoma'},
- {k:'jeep',n:'Jeep Wrangler',c:18000,g:'Car',d:'Top off on PCH. Parked by the employee door.',car:'#d24a2a',nm:'Jeep'}];
+ {k:'tacoma',n:'Used Tacoma',c:9000,g:'Car',d:'Room for boards. Parked in staff parking when you work.',car:'#6e7b5a',nm:'Tacoma'},
+ {k:'jeep',n:'Jeep Wrangler',c:18000,g:'Car',d:'Top off on PCH. Parked in staff parking.',car:'#d24a2a',nm:'Jeep'}];
 const LIFE=()=>SV.life??={cash:0,home:'home',own:[],fit:'',earned:0};
 const CAR=()=>SV.car??={path:'foh',fi:0,ki:0,good:0,shifts:0,log:[]};
 const carRank=()=>{const C=CAR();return C.path==='boh'?CARK[C.ki]:CARF[C.fi]};
@@ -4613,10 +4684,8 @@ function carCard(){const C=CAR(),L=LIFE(),r=carRank(),pct=r.need?Math.min(100,C.
 function carWire(){$('#cgo0')&&($('#cgo0').onclick=carGo);$('#cpg')&&($('#cpg').onclick=carPage);$('#hpg')&&($('#hpg').onclick=homePage)}
 
 /* your car, parked near the employee entrance */
-function myCar(){if(G.train&&!G.tour)return;const s=SHOP.find(x=>x.k===LIFE().car),c=s?.car||'#c9ccd0',T=THREE,g=new T.Group(),b=new T.MeshStandardMaterial({color:c,roughness:.3,metalness:.5}),gl=new T.MeshStandardMaterial({color:'#1c2630',roughness:.1,metalness:.6}),tr=new T.MeshStandardMaterial({color:'#151515',roughness:.8});
- const bx=(w,h,d,m,x,y,z)=>{const q=new T.Mesh(new T.BoxGeometry(w,h,d),m);q.position.set(x,y,z);g.add(q);return q};bx(1.8,.6,4.3,b,0,.62,0);bx(1.55,.55,s?.nm==='Jeep'?2.4:2.1,gl,0,1.18,s?.nm==='Tacoma'?.7:-.1);if(s?.nm==='Tacoma')bx(1.7,.35,1.5,b,0,.98,-1.3);
- for(const[x,z]of[[-.85,1.35],[.85,1.35],[-.85,-1.35],[.85,-1.35]]){const w=new T.Mesh(new T.CylinderGeometry(.34,.34,.24,16),tr);w.rotation.z=Math.PI/2;w.position.set(x,.34,z);g.add(w)}
- g.position.set(-15.95,0,32);g.rotation.y=0;nxAdd(g);const h=new T.Mesh(new T.BoxGeometry(2,1.6,4.4),new T.MeshBasicMaterial({visible:false}));h.position.y=.8;g.add(h);h.userData.pick={type:'table',id:'mycar',label:'Your '+(s?.nm||'Prius'),sub:'Parked by the employee door'};S.picks.push(h)}
+function myCar(){if(G.train&&!G.tour)return;const s=SHOP.find(x=>x.k===LIFE().car),c=s?.car||'#c9ccd0',T=THREE,g=new T.Group();g.add(carMesh(T,s?.nm==='Tacoma'?'truck':s?.nm==='Jeep'?'jeep':'prius',c));
+ g.position.set(-15.95,0,32);g.rotation.y=0;nxAdd(g);const h=new T.Mesh(new T.BoxGeometry(2,1.6,4.4),new T.MeshBasicMaterial({visible:false}));h.position.y=.8;g.add(h);h.userData.pick={type:'table',id:'mycar',label:'Your '+(s?.nm||'Prius'),sub:'In staff parking'};S.picks.push(h)}
 
 window.__CAR={carGo,carPage,homePage,carPromote,carFinish,CAR,LIFE,title,get G(){return G},finish};
 /* ===== arcade.js: Overcooked / Diner Dash layer on the floor and kitchen jobs (Kai, Dec 18) =====
@@ -4810,7 +4879,7 @@ WGK.valet={init(W){W.p0=[41,24.6,PI/2];W.cars=[];W.nx=1;W.ret=14;W.no=40;W.sp=VS
    if(c.path?.length){const w=c.path[0],dx=w[0]-c.x,dz=w[1]-c.z,d=Math.hypot(dx,dz),sp=9*dt;c.g.rotation.y=Math.atan2(dx,dz);if(d<sp){c.x=w[0];c.z=w[1];c.path.shift();if(!c.path.length){c.drv=0;if(!c.ghost)W.drv=0;c.cb?.()}}else{c.x+=dx/d*sp;c.z+=dz/d*sp}c.g.position.set(c.x,0,c.z);if(!c.ghost){S.warp(c.x,c.z,S.me.yaw)}}}
   W.orders=W.cars.filter(c=>c.want).map(c=>({tt:'Ticket '+c.no,rt:'back',t:c.want,T:40,lines:[[c.nm+' · which spot?',0]]})).concat(W.curb.filter(s=>s.car).map(s=>({tt:s.car.nm,rt:'at the curb',t:s.car.wait||0,T:35,lines:[['Take the keys and park it',0]]})))},
  clean(W){W.cars.forEach(c=>S.sc.remove(c.g))}};
-function vCar(W){const col=pickOf(JX.park.COL),kind=pickOf(JX.park.KIND),g=new WGT.Group(),b=new WGT.MeshStandardMaterial({color:col[1],roughness:.3,metalness:.5}),gl=new WGT.MeshStandardMaterial({color:'#1c2630',roughness:.1,metalness:.6}),tr=new WGT.MeshStandardMaterial({color:'#151515',roughness:.8});const bx=(w,h,d,m,x,y,z)=>{const q=new WGT.Mesh(new WGT.BoxGeometry(w,h,d),m);q.position.set(x,y,z);g.add(q)};const suv=/SUV|truck/.test(kind);bx(1.8,suv?.75:.6,4.3,b,0,suv?.7:.62,0);bx(1.55,.5,kind==='truck'?1.6:2.1,gl,0,suv?1.32:1.18,kind==='truck'?.8:-.1);for(const[x,z]of[[-.85,1.35],[.85,1.35],[-.85,-1.35],[.85,-1.35]]){const w=new WGT.Mesh(new WGT.CylinderGeometry(.34,.34,.24,14),tr);w.rotation.z=PI/2;w.position.set(x,.34,z);g.add(w)}
+function vCar(W){const col=pickOf(JX.park.COL),kind=pickOf(JX.park.KIND),g=new WGT.Group();g.add(carMesh(WGT,{SUV:'suv',sedan:pickOf(['sedan','hatch','prius']),truck:'truck',convertible:'coupe'}[kind]||'sedan',col[1]));
  const c={g,x:74,z:27,no:++W.no,nm:col[0]+' '+kind,parked:0};g.position.set(74,0,27);S.sc.add(g);W.cars.push(c);return c}
 function vDrive(W,c,path,cb,ghost){c.path=path.slice();c.cb=cb;c.ghost=!!ghost;c.drv=1;if(!ghost)W.drv=1}
 /* rush rounds during real shifts */
@@ -5055,7 +5124,7 @@ park:{at:LOTP,how:'Cars pull up, you take the keys, hand over a ticket and park 
  SP:[[19.2,22],[21.9,22],[38.1,32],[40.8,32],[46.2,32],[48.9,32],[51.6,32],[46.2,22],[48.9,22],[51.6,22],[35.4,32],[30,32]],
  go(){this.clear();G.ng=.4;G.cars=[];G.tno=40+(R()*30|0);for(let i=0;i<gap(0,2,4);i++){const c=this.make();const s=this.free()[0];c.sp=s;this.SPC[s]=c;c.g.position.set(...this.xy(s));c.st='parked';c.out=gap(0,25,18)+i*14;c.old=1}},SPC:{},
  xy(i){const s=this.SP[i];return[s[0],0,s[1]]},free(){return shuf([...this.SP.keys()].filter(i=>!this.SPC[i]))},clear(){(G.cars||[]).forEach(c=>S.sc.remove(c.g));G.cars=[];this.SPC={}},
- make(){const c=pickOf(this.COL),k=pickOf(this.KIND),g=new THREE.Group(),b=S.M(c[1],.25,.5),bk=S.M('#15181c',.4),bx=(m,w,h,d,x,y,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);g.add(q)};const hi=k==='SUV'||k==='truck'?.12:0;bx(b,1.8,.55+hi,4.3,0,.6+hi/2,0);if(k!=='convertible'){bx(bk,1.55,.5,k==='truck'?1.3:2.2+hi*3,0,1.1+hi,k==='truck'?.3:-.1);bx(b,1.5,.06,k==='truck'?1.2:2+hi*3,0,1.38+hi,k==='truck'?.3:-.1)}else{bx(bk,1.5,.1,2,0,.92,-.2);bx(S.M('#9fc4cc',.2),1.4,.3,.05,0,1.05,.8)}if(k==='truck')for(const s of[-1,1])bx(b,.1,.3,1.7,s*.85,1.05,-1.25);for(const a of[-.8,.8])for(const q of[-1.35,1.35])bx(bk,.22,.62,.62,a,.32,q);for(const a of[-.6,.6]){bx(S.M('#fff6d8',.3),.35,.12,.04,a,.7,2.16);bx(S.M('#b81f24',.4),.35,.12,.04,a,.72,-2.16)}S.sc.add(g);const o={g,c,k,no:++G.tno,nm:`${c[0]} ${k}`,nl:`${c[0].toLowerCase()} ${k}`,pa:null,st:''};G.cars.push(o);return o},
+ make(){const c=pickOf(this.COL),k=pickOf(this.KIND),g=new THREE.Group();g.add(carMesh(THREE,{SUV:'suv',sedan:pickOf(['sedan','hatch','prius']),truck:'truck',convertible:'coupe'}[k]||'sedan',c[1]));S.sc.add(g);const o={g,c,k,no:++G.tno,nm:`${c[0]} ${k}`,nl:`${c[0].toLowerCase()} ${k}`,pa:null,st:''};G.cars.push(o);return o},
  drive(c,pts,cb){c.pa=pts;c.cb=cb},
  arrive(){const c=this.make();c.g.position.set(74,0,27);c.g.rotation.y=-PI/2;const q=addJ({ttl:c.nm,rt:'',car:c,s:'in',lim:40,at:LOTP,c:[42,24],sh:c.nm,miss:`The ${c.nl} parked itself and left annoyed`,sx:q=>({in:'Pulling in',keys:'Needs a spot',go:'Parking'}[q.s]),nd:q=>q.s==='keys'?{at:LOTP,c:LOTP,k:'lot',l:`Take the ${c.nl}`,b:'Arriving',fn:()=>this.pick(q)}:null});this.drive(c,[[42.2+R()*2,25.2]],()=>stJ(q,'keys'))},
  lot(f,act){return`<div class="hs"><svg class="hm" style="min-width:330px" viewBox="17 18.6 37.4 16.6">${this.SP.map((s,i)=>{const c=this.SPC[i],h=f(i,c);return`<g ${act(i,c)?`data-t="${i}" role="button" tabindex="0"`:''} transform="translate(${s[0]} ${s[1]})"><rect x="-1.15" y="-2.2" width="2.3" height="4.4" rx=".25" fill="${c&&G.train?c.c[1]:c?'#6d6259':'#2f5a44'}" stroke="${h?'#f4b73a':'#fff'}" stroke-width="${h?.22:.07}"/><text y=".35" text-anchor="middle" font-size="1.1" font-weight="800" fill="${c&&G.train&&/White|Silver|Gold/.test(c.c[0])?'#111':'#fff'}">${i+1}</text></g>`}).join('')}<text x="42" y="20.3" text-anchor="middle" font-size="1" font-weight="700" fill="#f4b73a">Front door</text></svg></div>`},
