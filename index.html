@@ -212,6 +212,8 @@ body:not(.srv) #nxb{bottom:auto;top:calc(max(8px,env(safe-area-inset-top,0px)) +
 #clp>div{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.1)}#clp>div.ok b{color:#7fd39a}#clp small{display:block;color:#bbb;font-size:12px}
 #clp .row{display:flex;gap:6px;flex-wrap:wrap;border:0;padding-top:10px}#clp .row button{flex:1;min-height:40px;border-radius:10px;background:#3a3430;color:#fff;font:600 13px var(--ui)}#clp .row button.sec{background:var(--gold);color:var(--ink)}
 @media (max-height:500px){#clp{padding:8px 10px;font-size:12px;width:min(270px,45vw)}#clp h4{font-size:17px;margin-bottom:4px}#clp>div{padding:2px 0}#clp small{display:none}#clp .row button{min-height:32px}}
+#vtag{margin-top:18px;font-size:12px;color:rgba(246,231,198,.55)}
+#vnew{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top,0px)));z-index:99;background:var(--gold);color:var(--ink);font:700 14px var(--ui);border:0;border-radius:999px;padding:10px 16px;min-height:44px;box-shadow:0 6px 20px rgba(0,0,0,.4);cursor:pointer}
 </style>
 <canvas id="c" tabindex="0" aria-label="The bar"></canvas>
 <div id="load" style="position:fixed;inset:0;display:grid;place-items:center;font:400 34px 'Shrikhand',Georgia,serif;color:#f4b73a;text-align:center;padding:24px">Opening the bar</div>
@@ -4410,6 +4412,13 @@ function ahGames(){const e=$('#ahb');if(!e||$('#ahg'))return;const H=PPL.filter(
 function nxBar(){$('#nxb')?.remove();const t=[G.af&&'Aloha Friday',dayNow(G.live?'live':null)===2&&!G.train&&'Taco Tuesday',G.live&&DAYF[wc().d],NX.ev&&'Ocean Room: '+NX.ev.n,NX.wx==='rain'&&'Rain',NX.wx==='gloom'&&'June gloom',NX.e86.length&&'86: '+NX.e86.join(', ')].filter(Boolean);if(!t.length||!G.on)return;const e=document.createElement('div');e.id='nxb';e.textContent=t.join(' · ');document.body.append(e)}
 function nightsTick(dt){afTick(dt);oevTick(dt);drillTick();if((NX.ct=(NX.ct||0)-dt)<0){NX.ct=.5;const ch=$('#chat'),c=$('#con');if(ch){if(!G.flr&&c&&c.offsetHeight&&innerHeight<560)ch.style.bottom=(innerHeight-c.getBoundingClientRect().top+6)+'px';else ch.style.bottom=''}}if(G.live&&(NX.lt=(NX.lt||0)-dt)<0){NX.lt=5;const w=wc(),k=w.d+'|'+isAF('live');if(NX.lk!==k){const first=NX.lk==null;NX.lk=k;if(!first){nightsStart('live');try{S.TVG.on=w.d===0}catch{}toast(`<b>${DAYF[w.d]} in the live world</b>${['RedZone on every TV all day.','','Taco Tuesday: pork, carne asada and shrimp tacos.','','','Aloha Friday tonight.',''][w.d]||'New day, new crew.'}`,'',4500)}}}}
 window.__NXT={NX,get G(){return G},order,est,D,take,swap86,finish,clStart,use,title,drillGo,goUp,get FOOD(){return FOOD},evBuild};
+
+/* version check: shows the build on the menu and offers a reload when a newer one is live */
+const BUILD='Dec 18 21:32';
+function verTag(){const t=$('#title .in, #title');if(t&&!$('#vtag')){const e=document.createElement('div');e.id='vtag';e.textContent='Version '+BUILD;t.append(e)}}
+setInterval(verTag,1500);
+async function verCheck(){if(!/^https?:/.test(location.protocol)||/claude/.test(location.host))return;try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==BUILD&&!$('#vnew')){const e=document.createElement('button');e.id='vnew';e.textContent='New version ready · tap to reload';e.onclick=()=>location.reload();document.body.append(e)}}catch{}}
+setTimeout(verCheck,4000);setInterval(verCheck,180000);
 /* ---- the server job: greet, ring it in, run it, check back, drop the check ---- */
 /* food from dukesmalibu.com: Dinner July 1 2026, Barefoot Aug 6 2026. w: 'd' dining, 'b' Barefoot, 'db' both. al: s shellfish, n tree nuts, f fish, p pork */
 const TEMP=['Rare','Medium rare','Medium','Medium well','Well done'],F_=(n,p,g,w,de,al='',m=null)=>({id:n,n,price:p,g,w,de,al,m}),isTue=()=>(G.live?wc().d:+(SV.set.day??new Date().getDay()))===2,TT_=o=>{const w=o.w;Object.defineProperty(o,'w',{get:()=>isTue()?w:''});o.tt=1;return o};
