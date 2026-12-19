@@ -4679,7 +4679,7 @@ function nightsTick(dt){afTick(dt);oevTick(dt);drillTick();if((NX.ct=(NX.ct||0)-
 window.__NXT={NX,get G(){return G},order,est,D,take,swap86,finish,clStart,use,title,drillGo,goUp,get FOOD(){return FOOD},evBuild};
 
 /* version check: shows the build on the menu and offers a reload when a newer one is live */
-const BUILD='Dec 19 14:23';
+const BUILD='Dec 19 14:50';
 function verTag(){const t=$('#title .in, #title');if(t&&!$('#vtag')){const e=document.createElement('div');e.id='vtag';e.textContent='Version '+BUILD;t.append(e)}}
 setInterval(verTag,1500);
 async function verCheck(){if(!/^https?:/.test(location.protocol)||/claude/.test(location.host))return;try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==BUILD&&!$('#vnew')){const e=document.createElement('button');e.id='vnew';e.textContent='New version ready · tap to reload';e.onclick=()=>location.reload();document.body.append(e)}}catch{}}
@@ -5488,7 +5488,7 @@ function railNext(){if(!RS)return;const tr=G.train||G.peek;const q=tr?RS.find(q=
 /* ---- Dylan and Aidan: ex-crew, firefighters now. Off the floor, they surf the corner wave in front of the Barefoot Bar ---- */
 const SURF={on:[],t:0,chk:0,wv:[],fm:[],nw:3};
 /* the corner: the riprap ends at the patio end (x -34). The wave stands up off the rocks and peels away from the building, toward the beach */
-const SURFERS=['Aidan','Dylan'],SEAY=-2.6,PEAK=[-31,-25.5],WZ0=-44,WZB=-24,WZ1=-8,WSP=2.6,PEEL=4.2,SWL=78;
+const SURFERS=['Aidan','Dylan'],SEAY=-2.6,PEAK=[-1,-25.5],WZ0=-44,WZB=-24,WZ1=-8,WSP=2.6,PEEL=4.2,SWL=78;
 function surfClear(){SURF.on.forEach(s=>{S.sc.remove(s.g);S.sc.remove(s.ww)});SURF.on=[];SURF.seen=0;SURF.wv.forEach(o=>[o.g,o.roll,o.roll2,o.curl,o.mist].forEach(m=>S.sc.remove(m)));SURF.wv=[];SURF.fm.forEach(f=>S.sc.remove(f.m));SURF.fm=[]}
 function surfBoard(col){const g=new THREE.Group(),m=new THREE.Mesh(new THREE.CapsuleGeometry(.24,1.55,4,10),S.M(col,.35));m.rotation.z=PI/2;m.scale.set(.16,1,1);g.add(m);const st=new THREE.Mesh(new THREE.BoxGeometry(1.9,.02,.04),S.M('#2a2a2a',.6));st.position.y=.045;g.add(st);return g}
 /* ---- textures drawn once: churning foam and a soft mist puff ---- */
