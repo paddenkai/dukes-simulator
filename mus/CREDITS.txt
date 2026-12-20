@@ -1,0 +1,15 @@
+Hawaiian records used as in-game music. All are public domain recordings (Public Domain Mark 1.0),
+from the Library of Congress National Jukebox, via the Internet Archive (archive.org/details/<id>).
+
+Aloha Oe - Pale K. Lua and David Kaili, 1915 (loc-jukebox-11925-aloha-oe)
+On the Beach at Waikiki medley - Helen Louise and Frank Ferera, 1915 (loc-jukebox-15113-on-the-beach-at-waikiki-medley)
+Maui Aloha - Helen Louise and Frank Ferera, 1916 (loc-jukebox-17954-maui-aloha)
+Hawaiian Medley - Helen Louise and Frank Ferera, 1916 (loc-jukebox-653782-hawaiian-medley)
+Hawaiian Echoes - Louise, Ferera and Greenus, 1917 (loc-jukebox-817410-hawaiian-echoes)
+Hilo, Hilu - Irene West Royal Hawaiians, 1915 (loc-jukebox-651754-hilo-hilu)
+Hilo - Irene West Royal Hawaiians, 1914 (loc-jukebox-11874-hilo)
+Aloha Oe - Toots Paka Hawaiian Company, 1914 (loc-jukebox-650171-aloha-oe)
+Hawaiian Medley Two-Step - Ferera and Franchini, 1920 (loc-jukebox-712061-hawaiian-medley-two-step)
+Waikiki Mermaid medley - Helen Louise and Frank Ferera, 1916 (loc-jukebox-17923-waikiki-mermaid-medley)
+Hawaiian - Sam Kainoa with Louise and Ferera, 1916 (loc-jukebox-654181-hawaiian)
+Sweet Hawaiian Moonlight - Kalaluki Hawaiian Orchestra, 1919 (loc-jukebox-661139-sweet-hawaiian-moonlight)
