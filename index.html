@@ -3289,7 +3289,7 @@ Dylan|UEK|1|n|messy|t
 Aidan|UEK|0|l|buzz|p
 Hailey S.|S|0|l|long|lb
 Hana W.|G|1|k|long|
-Hannah L.|EG|0|d|pony|
+Hannah L.|EG|0|y|pony|
 Hannah T.|S|1|k|bun|ld
 Harry K.|U|1|n|short|t
 Ian S.|E|2|k|short|
@@ -4696,7 +4696,7 @@ function nightsTick(dt){afTick(dt);oevTick(dt);drillTick();if((NX.ct=(NX.ct||0)-
 window.__NXT={NX,get G(){return G},order,est,D,take,swap86,finish,clStart,use,title,drillGo,goUp,get FOOD(){return FOOD},evBuild};
 
 /* version check: shows the build on the menu and offers a reload when a newer one is live */
-const BUILD='Dec 20 19:56';
+const BUILD='Dec 20 19:59';
 function verTag(){const t=$('#title .in, #title');if(t&&!$('#vtag')){const e=document.createElement('div');e.id='vtag';e.textContent='Version '+BUILD;t.append(e)}}
 setInterval(verTag,1500);
 async function verCheck(){if(!/^https?:/.test(location.protocol)||/claude/.test(location.host))return;try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();if(v&&v!==BUILD&&!$('#vnew')){const e=document.createElement('button');e.id='vnew';e.textContent='New version ready · tap to reload';e.onclick=()=>location.reload();document.body.append(e)}}catch{}}
