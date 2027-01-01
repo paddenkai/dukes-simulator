@@ -1,6 +1,6 @@
 'use strict';
 /* Dukes Tycoon: rules, network and screens. One phone (the host) runs the rules and sends the state to everyone. */
-const BUILD='m7';
+const BUILD='m8';
 const SBU='https://xthugqvchaibpynitfnb.supabase.co',SBA='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh0aHVncXZjaGFpYnB5bml0Zm5iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNjgyNTEsImV4cCI6MjExMTg0NDI1MX0.UpfhbJs_yDX2_W18_BszZtN9xce0zD3e34XyvXmYv-A';
 let ME=store.get('me')||{id:Math.random().toString(36).slice(2,10),name:'',c:0},S=null,ROOM='',net=null,seen={},heard=0,lastTick=Date.now(),deadline=0,tvAt=0,noCtl=false,tvMus,TR=null,sheetFn=null,lastK=-1;ME.o??=1;ME.m??=1;store.set('me',ME);
 /* ---------- network, same approach as Dukes Party ---------- */
