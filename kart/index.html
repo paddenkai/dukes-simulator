@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<title>Dukes Kart</title>
+<meta name="description" content="Live kart racing for up to 8 phones, set around a beachside restaurant.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Shrikhand&display=swap">
+<link rel="stylesheet" href="base.css?v=m1"><link rel="stylesheet" href="style.css?v=m1">
+</head><body>
+<div id="app" hidden><div id="world"></div><div id="views"></div><div id="hud">
+<div id="place"></div><div id="lap"></div><canvas id="map" width="240" height="240"></canvas><button id="menu" aria-label="Menu">Menu</button>
+<div id="msgs"></div><div id="ink" hidden></div><div id="count" hidden></div><div id="wrong" hidden>Wrong way</div><div id="watch" hidden></div>
+<div id="ctl"><div id="steer"><i id="knob"></i><span>Slide to steer</span></div><button id="bb">Brake</button><button id="bi" aria-label="Use item"></button><button id="bd">Drift</button></div></div>
+<div id="intro" hidden></div><div id="splash" hidden></div><div id="resl" hidden></div></div>
+<div id="scr" class="full"><div class="col"><h1>Dukes Kart</h1><p class="dim">Warming up the engines...</p></div></div>
+<div id="sheet" class="full" style="z-index:9" hidden></div><canvas id="fx" hidden></canvas><div id="toast" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<!-- characters, outfits and companions are shared with Dukes Party; g3.js is a copy so changes there cannot break the karts -->
+<script src="../party/crew.js?v=m1"></script>
+<script src="../party/fit.js?v=m1"></script>
+<script src="../party/chars.js?v=m1"></script>
+<script src="g3.js?v=m1"></script>
+<script src="kit.js?v=m1"></script>
+<script src="tracks.js?v=m1"></script>
+<script src="race.js?v=m1"></script>
+<script src="game.js?v=m1"></script>
+</body></html>

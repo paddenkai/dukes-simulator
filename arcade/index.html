@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dukes Party Mode</title>
+<meta name="description" content="Three Duke's games to play with friends: a party board game, a property game and a kart racer.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Shrikhand&display=swap">
+<style>
+:root{color-scheme:dark;--koa:#2b130a;--koa2:#4a2213;--koa3:#6d351c;--cream:#fcf3dd;--ink:#26130a;--gold:#f4b73a;--dim:#d9bfa0;--disp:'Shrikhand',Georgia,serif}
+*{box-sizing:border-box}body{margin:0;background:var(--koa);color:var(--cream);font:500 17px/1.45 Figtree,system-ui,sans-serif;padding:calc(20px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+main{max-width:1180px;margin:auto}h1,h2{font:400 clamp(44px,8vw,76px)/1 var(--disp);margin:0}header{margin:10px 0 22px}header p{margin:10px 0 0;max-width:44ch;color:var(--dim)}
+.back{color:var(--cream);font-weight:700;display:inline-flex;align-items:center;min-height:44px}
+.games{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.g{background:var(--koa2);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}.g img{display:block;width:100%;aspect-ratio:8/5;height:auto;object-fit:cover}
+.g div{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}.g h2{font-size:34px}.g p{margin:0;flex:1}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;background:var(--gold);color:var(--ink);font-weight:800;text-decoration:none;box-shadow:0 4px 0 #a8741a}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a8741a}.btn.alt{background:var(--koa3);color:var(--cream);box-shadow:0 4px 0 #3b1a0c}
+a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.how{margin:24px 0 0;color:var(--dim);max-width:62ch}
+</style></head><body><main>
+<a class="back" href="../">Back to Dukes Simulator</a>
+<header><h1>Party mode</h1><p>Everyone plays from their own phone. Put the game on the TV if you have one.</p></header>
+<div class="games">
+<section class="g"><img src="party.jpg" alt="Krakatini rising out of the ocean with Franklin flying by" width="800" height="500"><div><h2>Dukes Party</h2><p>Roll around the restaurant, win minigames, steal stars, and watch out for the rogue wave.</p><a class="btn" href="../party/">Play</a><a class="btn alt" href="../party/?tv">Put it on the TV</a></div></section>
+<section class="g"><img src="kart.jpg" alt="Karts racing down the coast highway at sunset" width="800" height="500"><div><h2>Dukes Kart</h2><p>Race the highway, the pier, a volcano and the bar top. Throw coconuts. Send Franklin.</p><a class="btn" href="../kart/">Play</a><a class="btn alt" href="../kart/?tv">Put it on the TV</a></div></section>
+<section class="g"><img src="tycoon.jpg" alt="The Dukes Tycoon property board on the sand" width="800" height="500"><div><h2>Dukes Tycoon</h2><p>Buy up the restaurant one spot at a time, build tiki bars, and bankrupt your friends.</p><a class="btn" href="../tycoon/">Play</a><a class="btn alt" href="../tycoon/?tv">Put it on the TV</a></div></section>
+</div>
+<p class="how">For the TV: open this page on whatever you AirPlay from, tap Put it on the TV, and have everyone scan the code. Your character and outfit carry over between all three games.</p>
+</main></body></html>
