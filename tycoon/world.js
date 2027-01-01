@@ -47,14 +47,15 @@ function taco(d,x,y,z,meat,a=0,k=1){for(const q of[-1,1])d.add(half(.55*k),q<0?'
 function lime(d,x,y,z,a=0){d.add(half(.24),'#5fae3a',x,y,z,{rx:HPI-.3,ry:HPI,rz:a}).add(half(.18),'#d6f0a0',x,y,z+.03,{rx:HPI-.3,ry:HPI,rz:a})}
 function van(b,c,l,h){b.add(box(l,h,1.4),c,0,.5+h/2,0).add(box(l-.3,.55,1.45),'#dff6ff',0,.3+h,0).add(box(l,.12,1.46),'#fffaf0',0,.75,0);for(let k=0;k<4;k++)b.add(box(.1,.56,1.48),c,-l/2+.3+k*(l-.6)/3,.3+h,0);for(const x of[-l*.3,l*.3])for(const z of[-.68,.68])b.add(cyl(.34,.34,.2,14),'#17181b',x,.36,z,{rx:HPI})}
 function table(b,c){b.add(cyl(1,1,.1,22),c,0,1.05,0).add(cyl(.1,.1,1,8),'#3a2013',0,.5,0).add(cyl(.5,.55,.06,14),'#3a2013',0,.04,0);for(let k=0;k<4;k++){const a=k*HPI+.6,x=Math.cos(a)*1.45,z=Math.sin(a)*1.15;b.add(box(.55,.1,.55),'#9a5a2e',x,.6,z).add(box(.1,.6,.1),'#6d351c',x,.3,z)}}
-function birdy(b,x,y,z,s){b.add(sph(.3*s),'#fffdf6',x,y+.36*s,z,{sz:1.3}).add(sph(.2*s),'#fffdf6',x,y+.8*s,z+.16*s).add(cone(.07*s,.26*s,8),'#f4a92a',x,y+.77*s,z+.44*s,{rx:HPI});for(const k of[-1,1])b.add(sph(.22*s),'#9aa8b0',x+k*.24*s,y+.38*s,z-.06*s,{sx:.35,sz:1.5}).add(sph(.035*s,6),'#14100d',x+k*.1*s,y+.86*s,z+.31*s).add(cyl(.025*s,.025*s,.2*s,5),'#f4a92a',x+k*.1*s,y+.04*s,z)}
+function birdy(b,x,y,z,s){umb(b,x,y+.73*s,z+.13*s,.37*s);b.add(sph(.3*s),'#fffdf6',x,y+.36*s,z,{sz:1.3}).add(sph(.2*s),'#fffdf6',x,y+.8*s,z+.16*s).add(cone(.07*s,.26*s,8),'#f4a92a',x,y+.77*s,z+.44*s,{rx:HPI});for(const k of[-1,1])b.add(sph(.22*s),'#9aa8b0',x+k*.24*s,y+.38*s,z-.06*s,{sx:.35,sz:1.5}).add(sph(.035*s,6),'#14100d',x+k*.1*s,y+.86*s,z+.31*s).add(cyl(.025*s,.025*s,.2*s,5),'#f4a92a',x+k*.1*s,y+.04*s,z)}
 function tiki3(b,c,t){b.add(box(3.6,1.2,.7),c,0,.6,.5).add(box(3.8,.12,.95),'#f0c27a',0,1.25,.5).add(box(3.4,2.5,.2),'#5c2a12',0,1.35,-.8);for(let r=0;r<2;r++){b.add(box(3.1,.08,.4),'#c98a4a',0,1.5+r*.65,-.6);for(let k=0;k<11;k++)b.add(cyl(.08,.09,.42,8),['#8fe08a','#ffb13a','#dff6ff','#c8501c','#6fb0e0'][(k*3+r)%5],-1.4+k*.28,1.77+r*.65,-.6)}for(let k=0;k<4;k++)b.add(cyl(.22,.22,.1,12),t,-1.35+k*.9,.85,1.3).add(cyl(.05,.05,.8,6),'#3a2013',-1.35+k*.9,.42,1.3)}
 const IR=46; /* island radius */
-const cars3=[],boats3=[];
+/* corner landmarks hide when the camera gets right up against them */
+const corners3=[],cars3=[],boats3=[];
 function world3(){const B=Bin(),p=(x,z,h)=>palm3(B,x,z,h),O=(s,a,r)=>[WLK[s][0]*a+OUTD[s][0]*r,WLK[s][1]*a+OUTD[s][1]*r];
  /* a landmark beside every space, on the inside of the track */
- for(let i=0;i<40;i++){const s=sideOf(i),j=i%10,[x,z]=cell(i),o=OUTD[s],d=WLK[s],m=new T.Matrix4().makeRotationY(-s*HPI),e=j===1?.7:j===9?-.7:0,n=e?1.1:1.75;/* spaces next to a corner share a tight spot, so theirs are smaller; the corner's own landmark stands just off the end of the board */
-  if(e)m.scale(new T.Vector3(.64,.72,.64));m.setPosition(j?x-o[0]*(CC_/2+n)+d[0]*e:x-d[0]*(CC_/2+2.5),j?.32:0,j?z-o[1]*(CC_/2+n)+d[1]*e:z-d[1]*(CC_/2+2.5));const q={add(g,c,X=0,Y=0,Z=0,k={}){B.add(g,c,X,Y,Z,{...k,m:k.n?m.clone().multiply(k.n):m});return q}};LMK[i]?.(q)}
+ for(let i=0;i<40;i++){const s=sideOf(i),j=i%10,[x,z]=cell(i),o=OUTD[s],d=WLK[s],C3=j?0:Bin(),m=new T.Matrix4().makeRotationY(-s*HPI),e=j===1?.7:j===9?-.7:0,n=e?1.1:1.75;/* spaces next to a corner share a tight spot, so theirs are smaller; the corner's own landmark stands just off the end of the board */
+  if(e)m.scale(new T.Vector3(.64,.72,.64));m.setPosition(j?x-o[0]*(CC_/2+n)+d[0]*e:x-d[0]*(CC_/2+2.5),j?.32:0,j?z-o[1]*(CC_/2+n)+d[1]*e:z-d[1]*(CC_/2+2.5));const q={add(g,c,X=0,Y=0,Z=0,k={}){(j?B:C3).add(g,c,X,Y,Z,{...k,m:k.n?m.clone().multiply(k.n):m});return q}};LMK[i]?.(q);if(!j){const e=C3.mesh();e.c=new T.Vector3().setFromMatrixPosition(m);SC.add(e);corners3.push(e)}}
  /* the island */
  B.add(cyl(IR,IR+5,1.4,72),'#f2d9a0',0,-.72,0);
  for(let k=0;k<70;k++){const a=k*2.4,r=25+(k*7%19);B.add(sph(.4,7),k%3?'#d9c08a':'#b9a987',Math.cos(a)*r,-.03,Math.sin(a)*r,{sy:.5,sx:1+k%3*.5})}

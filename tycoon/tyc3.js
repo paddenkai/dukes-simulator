@@ -6,8 +6,10 @@ const OUTD=[[0,1],[-1,0],[0,-1],[1,0]],WLK=[[-1,0],[0,-1],[1,0],[0,1]];
 function cell(i,k=0){i=((i%40)+40)%40;const s=Math.floor(i/10),j=i%10,o=OUTD[s],d=WLK[s],t=j?-HH+CC_+(j-.5)*CW:-(HH-CC_/2),r=HH-CC_/2+(j?k:0);return[d[0]*t+o[0]*r,d[1]*t+o[1]*r]}
 function at3(u,k=0){const i=Math.floor(u),f=u-i,a=cell(i,k),b=cell(i+1,k);return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]}
 const PCOL=i=>PC[i%8];
-const IMGS={};function pics(cb){const src={...PIC,gull:GULL,krak:KRAK};let n=Object.keys(src).length;for(const k in src){const im=svgImg(src[k]);im.onload=im.onerror=()=>{if(!--n)cb()};IMGS[k]=im}}
+const IMGS={};function pics(cb){const src={...PIC,gull:FRANK,krak:KRAK};let n=Object.keys(src).length;for(const k in src){const im=svgImg(src[k]);im.onload=im.onerror=()=>{if(!--n)cb()};IMGS[k]=im}}
 const picOf=i=>{const s=SPC[i];return s.t==='r'?'r'+RIDES.indexOf(i):s.t==='u'?'u'+UTIL.indexOf(i):s.t==='f'?'gull':s.n==='Krakatini'?'krak':s.t};
+/* his little umbrella hat */
+function umb(b,x,y,z,r){b.add(cyl(r*.05,r*.05,r*1.1,6),'#a8692c',x,y+r*.4,z,{rz:-.18});for(let k=0;k<8;k++){const g=gm('umb'+r+k,()=>new T.ConeGeometry(r,r*.5,2,1,true,k*TAU/8,TAU/8));b.add(g,k%2?'#ffd75e':'#dc4a30',x+r*.16,y+r*.95,z,{rz:-.18})}b.add(cyl(r*.98,r*.98,.012,8),'#e8795a',x+r*.13,y+r*.71,z,{rz:-.18});b.add(sph(r*.08,7),'#26130a',x+r*.2,y+r*1.22,z)}
 let DI=[],stuff,stuffK='',ring3,potS,potC,potV=-1,mapOn=false,yaw=0,orb=0,krk,TILE=.3,dq0=[],dq1=[],dP=[],dT=9;
 /* every space is its own picture, so the names stay sharp up close */
 const TX=[];function drawBd(){const k=112;let x;
@@ -47,7 +49,7 @@ function boot3(){R3=new T.WebGLRenderer({antialias:true,powerPreference:'high-pe
  G.add(B.mesh());lamps.push(new T.PointLight('#ffb050',12,24));lamps[0].position.set(0,2.4,3);SC.add(lamps[0]);
  water=new T.Mesh(new T.PlaneGeometry(560,560,110,110),new T.ShaderMaterial({uniforms:{t:{value:0},hz:{value:new T.Color(1,.62,.42)},br:{value:1}},vertexShader:'uniform float t;varying vec3 w;varying float h;void main(){vec4 q=modelMatrix*vec4(position,1.);h=sin(q.x*.35+t*1.1)*.5+sin(q.z*.5+t*1.4+sin(q.x*.2))*.6;q.y+=h*.16;w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}',fragmentShader:'uniform float t;uniform vec3 hz;uniform float br;varying vec3 w;varying float h;void main(){float r=length(w.xz),a=atan(w.z,w.x),e=48.2+sin(a*9.+t*.6)*.35+sin(a*23.-t*.9)*.18+sin(t*.8)*.3;vec3 c=mix(vec3(.2,.78,.76),vec3(.03,.3,.5),smoothstep(47.,84.,r));c+=.05*h;float s=sin(w.x*1.7+sin(w.z*1.3+t*.7))*sin(w.z*2.1+t+sin(w.x*.9));c+=smoothstep(.82,1.,s)*.25;float f=smoothstep(1.1,0.,abs(r-e))+smoothstep(.5,0.,abs(r-e-2.4-sin(a*13.)*.4))*.5;c=mix(c,vec3(1.),clamp(f,0.,1.)*.85);c=mix(c*br,hz,smoothstep(110.,265.,r));gl_FragColor=vec4(pow(c,vec3(.9)),1.);}'}));water.rotation.x=-PI/2;water.position.y=-.45;SC.add(water);
  moon=new T.Mesh(new T.CircleGeometry(9,40),new T.MeshBasicMaterial({color:'#fff0b8',fog:false,toneMapped:false}));SC.add(moon);
- gull=mkGull();gull.scale.setScalar(1.8);SC.add(gull);krk=mkKrak();krk.up=0;krk.visible=false;SC.add(krk);
+ gull=mkGull();{const b=Bin();umb(b,.03,.3,.36,.34);gull.add(b.mesh())}gull.scale.setScalar(1.8);SC.add(gull);krk=mkKrak();krk.up=0;krk.visible=false;SC.add(krk);
  /* dice with real pips. Box faces go +x -x +y -y +z -z */
  const PP={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,1],[-1,1],[1,-1]],5:[[-1,-1],[1,1],[-1,1],[1,-1],[0,0]],6:[[-1,-1],[1,1],[-1,1],[1,-1],[-1,0],[1,0]]};
  const DM=[3,4,1,6,2,5].map(n=>new T.MeshStandardMaterial({roughness:.25,emissive:'#fff',emissiveIntensity:.12,map:canv(128,128,x=>{x.fillStyle='#fffaf0';x.fillRect(0,0,128,128);x.strokeStyle='#dc4a30';x.lineWidth=10;x.strokeRect(5,5,118,118);x.fillStyle='#26130a';PP[n].forEach(([a,b])=>{x.beginPath();x.arc(64+a*30,64+b*30,n===1?17:12,0,7);x.fill()})})}));
@@ -87,7 +89,7 @@ function loop3(){requestAnimationFrame(loop3);const dt=Math.min(.05,clock.getDel
   if(krk.visible){const qx=Math.sin(ow),qz=Math.cos(ow);krk.scale.setScalar(2.3);krk.position.set(-qx*56,-17+krk.up*15.6+Math.sin(tt*1.6)*.3,-qz*56);krk.rotation.y=ow;krk.t.forEach((c,i)=>c.forEach((n,j)=>{n.rotation.z=-c.s*(.1+.13*Math.sin(tt*2.4+i+j*.6))}));if(kr){const j=Math.sin(tt*26)*.1*(1-krk.up);fx=-qx*56+j;fz=-qz*56;fy=por?-1.6:5;cx=-qx*(por?25:31)+j;cz=-qz*(por?25:31);cy=9}}}
  {const e=mapOn?40:19;if(sun.e!==e){sun.e=e;Object.assign(sun.shadow.camera,{left:-e,right:e,top:e,bottom:-e});sun.shadow.camera.updateProjectionMatrix()}sun.target.position.set(mapOn?0:look3.x,0,mapOn?0:look3.z);sun.position.set(sun.target.position.x+15,34,sun.target.position.z+18)}
  const k=1-Math.exp(-dt*ease);camP.lerp(V.set(cx,cy,cz),k);look3.lerp(V.set(fx,fy,fz),k);CM.position.copy(camP);CM.lookAt(look3);moon.position.set(look3.x-camP.x,0,look3.z-camP.z).normalize().multiplyScalar(260);moon.position.y=todI===1?16:60;moon.scale.setScalar(todI===1?2:1.1);moon.lookAt(camP);
- R3.render(SC,CM)}
+ corners3.forEach(m=>m.visible=mapOn||st||m.c.distanceTo(camP)>10.5);R3.render(SC,CM)}
 /* which space is under a tap */
 const ray=new T.Raycaster,plane=new T.Plane(new T.Vector3(0,1,0),-.305);
 function tapAt(px,py){const r=R3.domElement.getBoundingClientRect();ray.setFromCamera(new T.Vector2((px-r.left)/r.width*2-1,1-(py-r.top)/r.height*2),CM);const h=ray.ray.intersectPlane(plane,new T.Vector3);if(!h||Math.max(Math.abs(h.x),Math.abs(h.z))>HH)return-1;let b=-1,q=1e9;for(let i=0;i<40;i++){const[x,z]=cell(i),s=sideOf(i),al=i%10?CW/2:CC_/2,dx=Math.abs(h.x-x),dz=Math.abs(h.z-z),[a,c]=s%2?[dz,dx]:[dx,dz];if(a<=al&&c<=CC_/2&&a+c<q){q=a+c;b=i}}return b}

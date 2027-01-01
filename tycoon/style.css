@@ -57,3 +57,10 @@ input,select{width:100%;min-height:50px;border-radius:12px;border:2px solid var(
 .ctl #board{overflow:auto}.ctl #ctl{justify-content:flex-start;overflow:auto}.ca{display:flex;align-items:center;gap:14px}.ca>img{width:104px!important}.ca div{text-align:left}.ca h1{font-size:46px}.cs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.cs .mini{min-height:44px;font-size:15px}
 .tv .chip{align-items:center}.tv #pop{right:auto;left:24px;bottom:20px;width:min(36vw,560px)}.tv #act{min-height:40px}.tv .pips i{font-size:16px;line-height:22px;min-width:22px}.tv .rb{font-size:20px;grid-template-columns:110px minmax(0,1fr) 80px}.tv .sm{font-size:18px}
 @media (max-height:560px) and (min-width:700px){#pop{right:auto;width:min(46vw,400px)}}
+
+/* Franklin, the narrator */
+#fk{position:absolute;left:10px;right:10px;top:8px;z-index:2;display:flex;align-items:flex-start;gap:4px;pointer-events:none;max-width:480px}#fk svg{flex:none;width:74px!important;height:74px!important;filter:drop-shadow(0 3px 4px #0007);overflow:visible}
+#fk p{position:relative;background:#fff;color:var(--ink);font-weight:700;line-height:1.25;border-radius:16px;padding:10px 13px;margin-top:8px;box-shadow:0 5px 16px #0006}#fk p::before{content:'';position:absolute;left:-9px;top:20px;border:10px solid transparent;border-left:0;border-right-color:#fff}
+#fk.in{animation:fkin .35s cubic-bezier(.2,1.5,.4,1)}@keyframes fkin{from{transform:translateY(-90px)}}#fk .jaw{transform-origin:50px 54px}#fk.tk .jaw{animation:jaw .17s infinite alternate}@keyframes jaw{from{transform:scaleY(.35)}to{transform:scaleY(1.25)}}
+#splash{top:32%}#dice{top:24%}.ctl #fk{display:none}.fq{display:flex;gap:10px;align-items:center;background:#fff;color:var(--ink);border-radius:16px;padding:8px 14px;font-weight:700}.fq svg{flex:none}
+.tv #fk{left:24px;top:18px;max-width:760px}.tv #fk svg{width:150px!important;height:150px!important}.tv #fk p{font-size:30px;padding:18px 24px;margin-top:22px}.tv #fk p::before{top:38px}
