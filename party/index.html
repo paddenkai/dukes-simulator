@@ -65,14 +65,15 @@ input,select{width:100%;min-height:50px;border-radius:12px;border:2px solid var(
 <div id="mg" hidden><div id="mgh"><span id="mgn"></span><span id="mgs">0</span></div><div id="bar"><i></i></div><div id="stage"></div><div id="live"></div></div>
 <div id="sheet" class="full" style="z-index:9" hidden></div><canvas id="fx" hidden></canvas><div id="ny" hidden></div><div id="toast" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="crew.js?v=p8"></script>
-<script src="map.js?v=p8"></script>
-<script src="fit.js?v=p8"></script>
-<script src="chars.js?v=p8"></script>
-<script src="g3.js?v=p8"></script>
+<script src="crew.js?v=p9"></script>
+<script src="map.js?v=p9"></script>
+<script src="boards.js?v=p9"></script>
+<script src="fit.js?v=p9"></script>
+<script src="chars.js?v=p9"></script>
+<script src="g3.js?v=p9"></script>
 <script>
 'use strict';
-const BUILD='p8',$=s=>document.querySelector(s),Q=new URLSearchParams(location.search),LOCAL=Q.has('local'),TV=Q.has('tv');
+const BUILD='p9',$=s=>document.querySelector(s),Q=new URLSearchParams(location.search),LOCAL=Q.has('local'),TV=Q.has('tv');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)],clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const SK=(LOCAL?(Q.get('as')||''):'')+(TV?'_tv':''),store={get(k){try{return JSON.parse(localStorage.getItem('dp_'+k+SK))}catch{return null}},set(k,v){try{localStorage.setItem('dp_'+k+SK,JSON.stringify(v))}catch{}}};
@@ -96,18 +97,18 @@ const ic=(s,w=22)=>`<svg viewBox="0 0 100 100" style="width:${w}px;height:${w}px
 /* ---------- board ---------- */
 const NS='http://www.w3.org/2000/svg';
 function spline(){let d=`M${WP[0]}`;const n=WP.length,g=i=>WP[(i+n)%n];for(let i=0;i<n;i++){const a=g(i-1),b=g(i),c=g(i+1),e=g(i+2);d+=`C${b[0]+(c[0]-a[0])/6} ${b[1]+(c[1]-a[1])/6} ${c[0]-(e[0]-b[0])/6} ${c[1]-(e[1]-b[1])/6} ${c[0]} ${c[1]}`}return d+'Z'}
-const PATH=spline(),pe=document.createElementNS(NS,'path');pe.setAttribute('d',PATH);const PL=pe.getTotalLength(),PT=[...Array(N)].map((_,i)=>{const p=pe.getPointAtLength(PL*i/N);return[p.x,p.y]});
-/* s start, t tips, b spill, c chaos, g Franklin, i item, m monster, l lucky, h shop, w rogue wave */
-const near=(x,z)=>{let b=0,d=1e9;PT.forEach((p,i)=>{const e=(X(p[0])-mx(x))**2+(Z(p[1])-mz(z))**2;if(i&&e<d){d=e;b=i}});return b},X=p=>(p-450)/50,Z=p=>(p-600)/50;
-const KIND=[...Array(N)].map((_,i)=>'ttcbtigttbtclttcbtgt'[i%20]);KIND[0]='s';
-[[38.6,13.5,'h'],[-1,4.7,'h'],[32,-8.3,'h'],[88,9,'h'],[47,.5,'h'],[20.8,12.4,'l'],[72,13.6,'i'],[63,13.3,'c'],[-15,2.5,'g'],[2,-7.4,'m'],[44,-7,'w'],[74,-7.5,'m'],[90,-7,'w'],[54,13.6,'m'],[26,3.4,'m'],[36,.3,'l'],[14,-7.7,'w'],[93.9,4,'t'],[12,9.1,'p'],[-18,1,'p'],[56,-8.3,'p'],[84,7.5,'p'],[58,13.4,'p'],[45,.4,'p']].forEach(([x,z,k])=>KIND[near(x,z)]=k);
-const ROOM_=PT.map(p=>roomOf(X(p[0]),Z(p[1]))),WET=ROOM_.map(r=>/Sand|Patio|Balcony/.test(r)),WASH=WET.indexOf(true);
+let BD='',BRD,N=1,WP=[[0,0]],PL=1,PT=[],KIND=[],ROOM_=[],WET=[];const pe=document.createElementNS(NS,'path'),X=p=>(p-450)/50,Z=p=>(p-600)/50;
+const near=(x,z)=>{let b=0,d=1e9;PT.forEach((p,i)=>{const e=(X(p[0])-x)**2+(Z(p[1])-z)**2;if(i&&e<d){d=e;b=i}});return b};
+/* s start, t tips, b spill, c chaos, g Franklin, i item, m monster, l lucky, h shop, w rogue wave, p staff door */
+function loadBoard(id){BD=BOARDS[id]?id:'malibu';BRD=BOARDS[BD];WP=BRD.WP;pe.setAttribute('d',spline());PL=pe.getTotalLength();N=BRD.N||Math.round(PL/50/2.65);PT=[...Array(N)].map((_,i)=>{const p=pe.getPointAtLength(PL*i/N);return[p.x,p.y]});ROOM_=PT.map(p=>BRD.roomOf(X(p[0]),Z(p[1])));WET=ROOM_.map(r=>r===BRD.sea||/Sand|Patio|Balcony|Pier/.test(r));
+ KIND=[...Array(N)].map((_,i)=>'ttcbtigttbtclttcbtgt'[i%20]);KIND[0]='s';if(BRD.kinds)BRD.kinds.forEach(([x,z,k])=>KIND[near(x,z)]=k);else{const o=WET.map((w,i)=>w?i:-1).filter(i=>i>0),at=(f,k)=>KIND[clamp(Math.round(N*f),1,N-1)]=k;[.19,.39,.6,.81].forEach(f=>at(f,'m'));[.13,.31,.5,.7,.91].forEach(f=>at(f,'p'));[.05,.26,.46,.66,.87].forEach(f=>at(f,'h'));[.25,.5,.75].forEach(f=>{const i=o[Math.floor(o.length*f)];if(i)KIND[i]='w'})}}
+loadBoard('malibu');
 const KC={s:'#fffaf0',t:'#2b9fc0',b:'#dc4a30',c:'#8b4fb0',g:'#f4b73a',i:'#2f8a55',m:'#32124f',l:'#ff6fa8',h:'#e0872a',w:'#0a7f9e',p:'#7a4a22'};
 const STARS=6,ahead=p=>S.tais.length?Math.min(...S.tais.map(t=>(t-p.pos+N-1)%N+1)):0;
 /* keep six stars out, all in random spots; called at the start of every round */
 function dealStars(fresh){if(fresh)S.tais=[];S.tais=[...new Set(S.tais.filter(t=>Number.isInteger(t)&&t>=0&&t<N))];if(fresh){let n,t=0;do n=5+rnd(11);while(!starOK(n)&&t++<200);S.tais.push(n)}else if(S.tais.length>=STARS){const i=rnd(S.tais.length);S.tais.splice(i,1)}while(S.tais.length<STARS)S.tais.push(newStar())}
 const kindAt=i=>S?.mons?.includes(i)?'m':KIND[i],starOK=n=>!S.tais.some(t=>Math.min(Math.abs(t-n),N-Math.abs(t-n))<8)&&!'hmwp'.includes(KIND[n])&&n>2&&!S.players.some(o=>o.pos===n),newStar=()=>{let n,t=0;do n=3+rnd(N-3);while(!starOK(n)&&t++<300);return n};
-function drawBoard(){if(!R3)build3()}
+function drawBoard(){if(!R3)build3();else if(SBD!==BD)scene3()}
 /* ---------- deck, items, games ---------- */
 const DECK=[['Franklin took a calamari ring right off your tray.','lose',4],['Aloha Friday! Stars are $10 for the rest of this round.','aloha'],['Jake saw a dog on the patio. No dogs. You have to handle it.','back',3],['Penny got loose in the dining room. Chase her!','fwd',3],['Everyone asked for Ammons. Your section is empty.','lose',4],['Fresh Leo put you in his story. You are famous.','gain',8],['Hula dancers and ukulele. The whole house tips.','every',5],['Taco Tuesday rush. You survived it.','gain',6],['Somebody is ripping out front. You stopped to watch.','back',3],['The Hula Pie is gone. Gavin says it was you.','lose',5],['Dom laughed so loud that everyone ordered another round.','every',4],['Stevie spotted a pelican. You got a free item in the confusion.','item'],['Ocean Room wedding. The couple tipped on the gross.','gain',10],['A 14-top wants 14 separate checks.','lose',4],['You dropped a full tray. The whole room clapped.','lose',3],['You are covering a shift. Swap places.','swap'],['Mohuas on you. Pay everyone.','give',2],['It is your birthday and they sang. Everyone tips you.','all',3],['Tip pool! The richest pays the poorest.','robin',8],['Somebody left the golf cart running. Next stop, Star.','warp'],['A party of 9 sat down at 8:29.','gain',5],['You forgot to clock in.','back',2]];
 const FX={gain:'I get money',lose:'I lose money',all:'Everyone pays me',give:'I pay everyone',swap:'Swap places',every:'Everybody earns',robin:'Richest pays poorest',item:'Get an item'};
@@ -151,9 +152,10 @@ function act(id,a,x){const p=S.players.find(p=>p.id===id),cur=S.players[S.turn];
  if(a==='card'){const e=x.e in FX?x.e:'gain';if(x.txt&&S.cards.length<40){S.cards.push([String(x.txt).slice(0,90),e,e==='all'||e==='give'?3:e==='every'?4:6,p.name]);push()}return}
  if(a==='bot'&&S.phase==='lobby'){const nm=['Salty','Marge','Big Lou','Skip','Dottie','Chaz','Flo'].filter(n=>!S.players.some(p=>p.name===n));addP('bot'+rnd(1e9),nm[0],rnd(NC),1,{o:rnd(OUT.length),m:rnd(PET.length),h:rnd(3)?0:rnd(HATS.length),b:rnd(GEAR.length)});return push()}
  if(a==='kick'&&(S.phase==='lobby')&&x!==id){S.players=S.players.filter(p=>p.id!==x);return push()}
+ if(a==='board'&&S.phase==='lobby'){S.tour=x==='tour'?1:0;S.bd=BOARDS[x]?x:'malibu';return push()}
  if(a==='pace'&&S.phase==='lobby'){S.pace=x==='q'?'q':'s';return push()}
  if(a==='rounds'&&S.phase==='lobby'){S.rounds=clamp(x|0,3,15);return push()}
- if(a==='start'&&S.phase==='lobby'&&S.players.length>1){S.round=1;S.turn=0;S.mons=[];S.tais=[];dealStars(1);S.wv=0;S.wd=0;S.dr=0;S.players.forEach(p=>Object.assign(p,{pos:has(p,'Prep cook')?3:0,cash:has(p,'Greeter')?18:10,tai:0,items:has(p,'Barback')?[pick(Object.keys(IT)),pick(Object.keys(IT))]:has(p,'Parking')?['cart']:[],won:0,bad:0,slow:0,steps:0,col:''}));S.sale=0;S.hot=0;return opening()}
+ if(a==='start'&&S.phase==='lobby'&&S.players.length>1){S.round=1;S.turn=0;S.legs=S.tour?TOUR.filter(b=>b!=='malibu').sort(()=>Math.random()-.5).slice(0,2):[];if(S.tour)S.bd='malibu';if((S.bd||'malibu')!==BD)loadBoard(S.bd);S.mons=[];S.tais=[];dealStars(1);S.wv=0;S.wd=0;S.dr=0;S.players.forEach(p=>Object.assign(p,{pos:has(p,'Prep cook')?3:0,cash:has(p,'Greeter')?18:10,tai:0,items:has(p,'Barback')?[pick(Object.keys(IT)),pick(Object.keys(IT))]:has(p,'Parking')?['cart']:[],won:0,bad:0,slow:0,steps:0,col:''}));S.sale=0;S.hot=0;return opening()}
  if(a==='again'&&S.phase==='final'){S.phase='lobby';S.dur=0;S.k++;return push()}
  if(a==='next'&&S.phase==='talk'&&Date.now()-S._t>1100)return nextLine();
  if(a==='next'&&S.phase==='banner'&&cur===p&&Date.now()-S._t>1100)return advance();
@@ -236,8 +238,11 @@ const FXS={attack(l){S.players.forEach(p=>pay(p,p.id===l.lead?-10:-3));const f=[
 function hit(id,quiet){const u=Object.values(S.ord);let n;do n=1+rnd(10);while(u.includes(n));S.ord[id]=n;if(!quiet){if(S.players.every(p=>S.ord[p.id]))deadline=Math.min(deadline,Date.now()+3500);push()}}
 const ranked=()=>[...S.players].sort((a,b)=>b.tai-a.tai||b.cash-a.cash);
 function opening(){S.turn=0;S.round=1;S.tod=0;scene([{ch:'Chapter 1: Lunch shift',t:"Aloha, and welcome to Duke's! I am Franklin. I live on the window ledge, and I have seen things.",shot:'start'},{t:'The boss is finally taking a vacation. Before closing tonight, somebody here gets the keys to the whole place.',shot:'map'},{t:'How do we pick? Simple. Whoever has the most Stars when we lock the doors is the new boss.',shot:'intro',long:1},{t:'Spend your tips at the gift shops if you want an edge. Just walk past one and it opens.',shot:'shop',long:1},{t:'Oh, and stay off the dark purple spaces. Those belong to Krakatini. He lives out there, he loves cocktails, and he ruins everything.',shot:'krak',long:1},{t:'First, the order. Everybody hit the block! Highest number goes first.',shot:'start'}],'order')}
+/* World Tour: everybody lands at a different staff door at the next Duke's */
+function fly(){const to=S.legs.shift();if(!to)return'';S.bd=to;loadBoard(to);S.mons=[];S.wz=undefined;const d=KIND.map((k,i)=>k==='p'?i:-1).filter(i=>i>=0).sort(()=>Math.random()-.5);S.players.forEach((p,i)=>p.pos=d[i%d.length]);dealStars(1);return BRD.n}
 function chapter(){const R=S.rounds,c2=Math.floor(R/3)+1,c3=Math.max(c2+1,R-(R>=8?2:1)),L=[],top=ranked(),a=top[0],z=top[top.length-1],n=S.round;
- if(n===c2){S.tod=1;L.push({ch:'Chapter 2: Golden hour',t:'Look at that sunset. You know who else is looking at it? Every person in Malibu. The wait is two hours.',shot:'map'},{t:'It is a dinner rush! Every $ space pays double this round.',shot:'start',fx:'rush'})}
+ if((n===c2||n===c3)&&S.legs?.length){const w=fly();L.push({ch:`Next stop: ${w}!`,t:`Pack your apron, we are covering a shift at Duke's ${w}. Everybody comes in through a different door. New place, new Stars.`,shot:'map',win:1})}
+ if(n===c2){S.tod=1;L.push({ch:'Chapter 2: Golden hour',t:'Look at that sunset. You know who else is looking at it? Everybody in town. The wait is two hours.',shot:'map'},{t:'It is a dinner rush! Every $ space pays double this round.',shot:'start',fx:'rush'})}
  if(n===c3){S.tod=2;L.push({ch:'Chapter 3: Night shift',t:`The torches are lit, and there ${R-n+1===1?'is only 1 round':`are only ${R-n+1} rounds`} left. Let us see who is running this place.`,shot:'map'},{t:`${a.name} is in front with ${a.tai} Star${a.tai===1?'':'s'} and $${a.cash}. Somebody stop them.`,who:a.id,shot:'close',win:1},{t:`And in last place, ${z.name}. I feel bad, so here is $10 and something from the back. Do not tell the others.`,who:z.id,shot:'close',fx:'comeback'})}
  if(n===c3){L.push({t:'Hold on. Why is the water moving?',shot:'krak',drum:1},{w:'Krakatini',t:`WHO SPILLED A MAI TAI IN MY OCEAN? ${a.name.toUpperCase()}! YOU PAY FIRST! EVERYONE ELSE PAYS TOO!`,shot:'krak',fx:'attack',lead:a.id,long:1},{t:'He took $10 from the leader and $3 from everybody else. And look, he slimed two more spaces. The purple ones are his now.',shot:'map'})}
  if(n===R){S.tod=2;L.push({ch:'Last call!',t:'This is it. Final round. All the money is doubled, and anybody can still win this.',shot:'map'})}
@@ -254,7 +259,7 @@ function ctlDraw(){const on=!!(ctl()&&S&&meP()&&S.phase!=='lobby');document.body
 setInterval(ctlDraw,700);
 const joinURL=()=>location.origin+location.pathname+(LOCAL?'?local=1':'')+'#'+ROOM;
 function qrTo(e){try{const q=qrcode(0,'M');q.addData(joinURL());q.make();e.innerHTML=q.createSvgTag({scalable:true,margin:0})}catch{e.hidden=true}}
-function tvLobby(){$('#scr').hidden=false;$('#scr').innerHTML=`<div class="tvl"><div><h1>Dukes Party</h1><p>Scan with your phone to join</p><div id="qr"></div><p>or type this code</p><h1 class="code">${esc(ROOM)}</h1></div><div><div class="tvp">${S.players.map(p=>`<div>${av(p.c,p.o,p)}<b>${esc(p.name)}</b></div>`).join('')}</div><p>${S.players.length<2?'Waiting for players':'Tap Start the shift on any phone'}</p></div></div>`;qrTo($('#qr'))}
+function tvLobby(){$('#scr').hidden=false;$('#scr').innerHTML=`<div class="tvl"><div><h1>Dukes Party</h1><p>${S.tour?'World Tour':esc(BRD.n)}</p><p>Scan with your phone to join</p><div id="qr"></div><p>or type this code</p><h1 class="code">${esc(ROOM)}</h1></div><div><div class="tvp">${S.players.map(p=>`<div>${av(p.c,p.o,p)}<b>${esc(p.name)}</b></div>`).join('')}</div><p>${S.players.length<2?'Waiting for players':'Tap Start the shift on any phone'}</p></div></div>`;qrTo($('#qr'))}
 function tvGame(){liveS={};const g=S.mg.g,v=g==='vote',T=MG[g][2];$('#scr').innerHTML=`<div class="col"><h1>${v?`Who is most likely to ${esc(VOTE[S.mg.pr])}?`:MG[g][0]}</h1><p>${S.mg.steal?esc(heistTxt()):S.mg.duel?'Duel! Winner takes $'+S.mg.stake:v?'Vote on your phone':'Play on your phone'}</p><div class="tvt"><i style="animation-duration:${T}s"></i></div><div id="tvb"></div></div>`;tvLive()}
 function tvLive(){const e=$('#tvb');if(!e||S.phase!=='mg')return;const g=S.mg.g,v=g==='vote',P=inMG().filter(p=>!p.bot),m=Math.max(1,...P.map(p=>+liveS[p.id]||0));e.innerHTML=P.map(p=>`<div class="tvr">${av(p.c,p.o,p)}<b>${esc(p.name)}</b>${v?`<span>${p.id in liveS?'Voted':'Thinking...'}</span>`:`<u><i style="width:${(+liveS[p.id]||0)/m*100}%"></i></u><span>${fmt(g,+liveS[p.id]||0)}</span>`}</div>`).join('')}
 function tvMusic(){if(!TV)return;if(!tvMus){tvMus=new Audio('../mus/ukele.mp3');tvMus.loop=true;tvMus.volume=.22}sndOn?tvMus.play().catch(()=>{}):tvMus.pause()}
@@ -271,11 +276,11 @@ function drawOrder(){const o=S.ord||{};$('#pop').className='';$('#pop').innerHTM
 function splash(t,c){const e=$('#splash');e.textContent=t;e.hidden=false;e.style.animation='none';void e.offsetWidth;e.style.animation='';clearTimeout(splash.t);splash.t=setTimeout(()=>e.hidden=true,quick()?900:1900)}
 function wheel(){const ks=Object.keys(MG),w=S.mg.g,k=S.k,T=S.mg.tm,tn=c=>S.players.filter(p=>T[p.id]===c).map(p=>`<div>${av(p.c,p.o,p)}</div>`).join('');$('#scr').innerHTML=`<div class="col" style="text-align:center"><h1>Minigame time!</h1>${T?`<div class="vs"><div class="tb">${tn('b')}</div><h2>vs</h2><div class="tr">${tn('r')}</div></div>`:'<p>Free for all. Everyone for themselves.</p>'}<div class="whl">${ks.map(x=>`<div data-g="${x}">${MG[x][0]}</div>`).join('')}</div></div>`;const el=[...document.querySelectorAll('.whl div')],n=ks.length*3+ks.indexOf(w);let i=0;(function f(){if(S.k!==k)return;el.forEach((e,j)=>e.classList.toggle('sel',j===i%ks.length));beep(i===n?1000:440,.06);if(i++<n)setTimeout(f,(quick()?30:60)+Math.pow(i/n,4)*(quick()?140:330));else good()})()}
 const go_=(a,x)=>`<button class="btn alt" data-n="${a}" style="flex:1">${x}</button>`;
-function render(){if(!S)return;const fresh=S.k!==lastK;const ph=S.phase;
+function render(){if(!S)return;if((S.bd||'malibu')!==BD)loadBoard(S.bd||'malibu');const fresh=S.k!==lastK;const ph=S.phase;
  if(!TV&&!meP())return joinScr();
  if(ph!=='mg'&&cleanMG){cleanMG();cleanMG=null;$('#mg').hidden=true}
  if(ph==='lobby'){lastK=S.k;$('#app').hidden=true;return TV?tvLobby():lobby()}
- $('#app').hidden=false;if(!$('#world').innerHTML)drawBoard();actors();if(ph!=='move')rest();chips();
+ $('#app').hidden=false;if(!$('#world').innerHTML||SBD!==BD)drawBoard();actors();if(ph!=='move')rest();chips();
  $('#ttl').textContent=`Round ${S.round} of ${S.rounds} · ${ROOM_[S.players[S.turn]?.pos]||''}${ph==='turn'||ph==='move'?' · ★ '+ahead(S.players[S.turn])+' away':''}`; 
  ctlDraw();const showScr=['wheel','mgintro','mgres','final'].includes(ph)||spect()&&ph==='mg';$('#scr').hidden=!showScr;
  const cur=S.players[S.turn],mine=cur?.id===ME.id;
@@ -317,12 +322,12 @@ function lobby(){const sc=$('#scr');sc.hidden=false;const py=$('#pk')?.scrollTop
  sc.innerHTML=`<div class="col"><div class="row"><div><p class="dim">Table code</p><h1 style="font-size:48px">${esc(ROOM)}</h1></div><div id="qr"></div></div><button class="btn alt" id="cp">Copy invite link</button>
  ${S.players.map(p=>`<div class="rank">${av(p.c,p.o,p)}<span>${esc(p.name)}</span>${p.bot?'<button data-k="'+esc(p.id)+'">Remove</button>':p.id===ME.id?'<b>You</b>':here(p)?'':'<small>away</small><button data-k="'+esc(p.id)+'">Remove</button>'}</div>`).join('')}
  ${charGrid()}
- <div class="row"><label>Rounds<select id="rd">${[3,6,8,12].map(n=>`<option ${n===S.rounds?'selected':''}>${n}</option>`).join('')}</select></label><label>Pace<select id="pc"><option value="s">Story</option><option value="q" ${S.pace==='q'?'selected':''}>Quick</option></select></label></div><button class="btn alt" id="bt">Add a bot</button>
+ <div class="row"><label>Rounds<select id="rd">${[3,6,8,12].map(n=>`<option ${n===S.rounds?'selected':''}>${n}</option>`).join('')}</select></label><label>Pace<select id="pc"><option value="s">Story</option><option value="q" ${S.pace==='q'?'selected':''}>Quick</option></select></label></div><label>Which Duke's?<select id="bd"><option value="tour" ${S.tour?'selected':''}>World Tour (three Duke's in one game)</option>${Object.entries(BOARDS).map(([k,b])=>`<option value="${k}" ${!S.tour&&(S.bd||'malibu')===k?'selected':''}>${b.n}, ${b.st}</option>`).join('')}</select></label><p class="dim">${S.tour?'Starts in Malibu, then flies to two others.':esc(BRD.blurb)+'.'}</p><button class="btn alt" id="bt">Add a bot</button>
  <form id="cf" class="col" style="width:100%;background:var(--koa2);border-radius:16px;padding:14px"><h2 style="font-size:24px">Write a chaos card</h2><p class="dim">It goes in the deck for everyone. ${S.cards.length} added so far.</p><input id="ct" aria-label="Card text" maxlength="90" placeholder="What happened on shift?" autocomplete="off"><select id="ce" aria-label="What the card does">${Object.entries(FX).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><button class="btn alt">Add to deck</button></form>
  <button class="btn" id="st" style="position:sticky;bottom:0;font:400 26px var(--disp)" ${S.players.length<2?'disabled':''}>${S.players.length<2?'Waiting for players':'Start the shift'}</button></div>`;
  $('#ct').value=old;$('#ce').value=oe;if(f==='ct')$('#ct').focus();wireChar(()=>send('join',myLook()));$('#pk').scrollTop=py;if(f==='fl'){$('#fl').focus();$('#fl').setSelectionRange(fs,fs)}sc.scrollTop=y;
  qrTo($('#qr'));
- $('#cp').onclick=()=>navigator.clipboard?.writeText(url).then(()=>toast('Link copied'),()=>toast(url));$('#rd').onchange=e=>send('rounds',+e.target.value);$('#bt').onclick=()=>send('bot');$('#pc').onchange=e=>send('pace',e.target.value);$('#st').onclick=()=>send('start');
+ $('#cp').onclick=()=>navigator.clipboard?.writeText(url).then(()=>toast('Link copied'),()=>toast(url));$('#rd').onchange=e=>send('rounds',+e.target.value);$('#bt').onclick=()=>send('bot');$('#bd').onchange=e=>send('board',e.target.value);$('#pc').onchange=e=>send('pace',e.target.value);$('#st').onclick=()=>send('start');
  sc.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>send('kick',b.dataset.k));
  $('#cf').onsubmit=e=>{e.preventDefault();const t=$('#ct').value.trim();if(!t)return;const x=$('#ce').value;$('#ct').value='';send('card',{txt:t,e:x});toast('Card added')}}
 function intro(){const g=MG[S.mg.g],r=S.rdy||[];$('#scr').innerHTML=`<div class="col" style="min-height:80%;justify-content:center;text-align:center"><p class="dim">${S.mg.steal?esc(heistTxt()):S.mg.duel?'Duel for $'+S.mg.stake:'Minigame'}</p><h1 style="font-size:50px">${g[0]}</h1><p style="font-size:20px">${g[1]}</p>${S.mg.tm?`<p><b style="color:${S.mg.tm[ME.id]==='r'?'#ff8a70':'#6fdcf5'}">${TV?'Blue team vs red team':'You are on the '+(S.mg.tm[ME.id]==='r'?'red':'blue')+' team'}</b>. Best average wins.</p>`:''}<div class="row" style="justify-content:center;flex-wrap:wrap">${inMG().map(p=>`<div style="flex:none;width:52px;opacity:${p.bot||r.includes(p.id)?1:.3}">${av(p.c,p.o,p)}</div>`).join('')}</div><button class="btn" id="rdy" ${spect()?"hidden":""} ${r.includes(ME.id)?'disabled':''}>${r.includes(ME.id)?'Waiting for the others':"I'm ready"}</button></div>`;$('#rdy').onclick=()=>send('ready')}
