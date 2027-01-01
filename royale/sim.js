@@ -4,7 +4,8 @@ const GRAV=34,topOf=(s,x,z)=>{if(s.t!==2)return s.y1;const u=s.d===0?(x-s.x0)/(s
 const under=(s,x,z)=>s.t===2?topOf(s,x,z)-.9:s.y0;
 const over=(s,x,z,r)=>s.t===1?(x-s.x)**2+(z-s.z)**2<(s.r+r)**2:x>s.x0-r&&x<s.x1+r&&z>s.z0-r&&z<s.z1+r;
 /* the highest thing you could stand on here, at or below y */
-function floorAt(M,x,z,y,r=.3){let h=M.ground(x,z),w=null;for(const s of M.cell(x,z)){if(s.soft||!over(s,x,z,r))continue;const t=topOf(s,x,z);if(t<=y&&t>h){h=t;w=s}}M.on=w;return h}
+/* fl marks real floors, which nobody can be underneath */
+function floorAt(M,x,z,y,r=.3){let h=M.ground(x,z),w=null;for(const s of M.cell(x,z)){if(s.soft||!over(s,x,z,r))continue;const t=topOf(s,x,z);if((t<=y||s.fl&&t-y<14)&&t>h){h=t;w=s}}M.on=w;return h}
 /* does a body standing at y bump into anything? */
 function blocked(M,x,z,y,r=RAD,h=H1,st=STEP){for(const s of M.cell(x,z)){if(s.soft||!over(s,x,z,r))continue;if(topOf(s,x,z)>y+st&&under(s,x,z)<y+h)return s}return null}
 function slideOut(M,k,ox,oz,r){for(let n=0;n<3;n++){let any=0;for(const s of M.cell(k.x,k.z)){if(s.soft||!over(s,k.x,k.z,r))continue;const st=k.gr?STEP:.5;if(topOf(s,k.x,k.z)<=k.y+st||under(s,k.x,k.z)>=k.y+H1)continue;any=1;
@@ -16,7 +17,7 @@ function moveBody(M,k,dt,r=RAD){const ox=k.x,oz=k.z,b=M.D.b;k.x=clamp(k.x+k.vx*d
  const f=floorAt(M,k.x,k.z,py+(k.gr?STEP:.5),.3),w=M.on;k.pad=0;if(ny<=f||k.gr&&k.vy<=0&&ny-f<.9){const hard=k.vy;k.y=f;if(w?.pad&&k.vy<=.1){k.vy=w.pad;k.gr=0;k.pad=1;k.y=f+.05}else{if(!k.gr&&hard<-14)k.land=-hard;k.vy=0;k.gr=1}k.on=w}else{k.y=ny;k.gr=0}}
 /* first solid thing along a ray. los also counts tablecloths */
 function ray(M,ox,oy,oz,dx,dy,dz,max,los){let best=max,hit=null;const st=++M.stamp;let i=Math.floor(ox/16),j=Math.floor(oz/16);const sx=dx>0?1:-1,sz=dz>0?1:-1,tx=Math.abs(dx)>1e-6?16/Math.abs(dx):1e9,tz=Math.abs(dz)>1e-6?16/Math.abs(dz):1e9;let nx=Math.abs(dx)>1e-6?((i+(sx>0?1:0))*16-ox)/dx:1e9,nz=Math.abs(dz)>1e-6?((j+(sz>0?1:0))*16-oz)/dz:1e9,t0=0;
- for(let g=0;g<80&&t0<best;g++){for(const s of M.cellI(i,j)){if(s.st===st)continue;s.st=st;if(s.soft&&!los)continue;let t=-1;
+ for(let g=0;g<80&&t0<best;g++){for(const s of M.cellI(i,j)){if(s.st===st)continue;s.st=st;if(s.inv||s.soft&&!los)continue;let t=-1;
    if(s.t===1){const px=ox-s.x,pz=oz-s.z,a=dx*dx+dz*dz,b=px*dx+pz*dz,c=px*px+pz*pz-s.r*s.r,D=b*b-a*c;if(a>1e-9&&D>=0){const q=(-b-Math.sqrt(D))/a,y=oy+dy*q;if(q>=0&&y>=s.y0&&y<=s.y1)t=q}if(t<0&&Math.abs(dy)>1e-6)for(const Y of[s.y1,s.y0]){const q=(Y-oy)/dy;if(q>=0&&(t<0||q<t)&&(px+dx*q)**2+(pz+dz*q)**2<=s.r*s.r)t=q}}
    else if(s.t===2){const A=s.d%2?(s.z1-s.z0):(s.x1-s.x0),k=(s.y1-s.y0)/A*(s.d<2?1:-1),o=s.d%2?oz:ox,d=s.d%2?dz:dx,o0=s.d===0?s.x0:s.d===1?s.z0:s.d===2?s.x1:s.z1,y=s.y0+k*(o-o0),den=dy-k*d;if(Math.abs(den)>1e-6){const q=(y-oy)/den;if(q>=0){const X=ox+dx*q,Z=oz+dz*q;if(X>=s.x0&&X<=s.x1&&Z>=s.z0&&Z<=s.z1)t=q}}}
    else{let a=0,b=best;const f=(o,d,l,h)=>{if(Math.abs(d)<1e-9){if(o<l||o>h)b=-1;return}let p=(l-o)/d,q=(h-o)/d;if(p>q){const w=p;p=q;q=w}if(p>a)a=p;if(q<b)b=q};f(ox,dx,s.x0,s.x1);f(oy,dy,s.y0,s.y1);f(oz,dz,s.z0,s.z1);if(a<=b)t=a}
@@ -29,15 +30,16 @@ const see=(M,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,l=Math.hypot(dx,dy,dz
 const NC_=4;
 function mkNav(M){const b=M.D.b,w=Math.floor((b[1]-b[0])/NC_),h=Math.floor((b[3]-b[2])/NC_),X=[],Y=[],Z=[],C=[...Array(w*h)].map(()=>[]),bad=[];
  const hz=(x,z,y)=>M.haz.some(q=>q.k==='hot'&&x>q.x0&&x<q.x1&&z>q.z0&&z<q.z1&&Math.abs(y-q.y)<1);
- for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=b[0]+(i+.5)*NC_,z=b[2]+(j+.5)*NC_;if(M.D.k==='malibu'&&z<-139)continue;const g=M.ground(x,z),L=g>-50?[g]:[];for(const s of M.cell(x,z))if(!s.soft&&!s.pad&&over(s,x,z,-.3)){const t=topOf(s,x,z);if(!L.some(q=>Math.abs(q-t)<.3))L.push(t)}
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){const x=b[0]+(i+.5)*NC_,z=b[2]+(j+.5)*NC_;if(false)continue;const g=M.ground(x,z),L=g>-50?[g]:[];for(const s of M.cell(x,z))if(!s.soft&&!s.pad&&over(s,x,z,-.3)){const t=topOf(s,x,z);if(!L.some(q=>Math.abs(q-t)<.3))L.push(t)}
   for(const y of L){if(y>45||blocked(M,x,z,y,.55)||floorAt(M,x,z,y+.2,.1)<y-.3)continue;C[j*w+i].push(X.length);X.push(x);Y.push(y);Z.push(z);bad.push(hz(x,z,y)?1:0)}}
- const E=X.map(()=>[]);for(let j=0;j<h;j++)for(let i=0;i<w;i++)for(const a of C[j*w+i])for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const p=i+di,q=j+dj;if(p<0||q<0||p>=w||q>=h)continue;for(const c of C[q*w+p]){const dy=Y[c]-Y[a];if(dy>4.1)continue;if(dy<-.5&&M.D.k==='bar'&&Y[c]<-5)continue;const m=Math.max(Y[a],Y[c]),sl=Math.abs(dy)<=4&&walk(M,X[a],Z[a],Y[a],X[c],Z[c],Y[c]);if(!sl){let ok=1;for(const u of[.3,.5,.7])if(blocked(M,X[a]+(X[c]-X[a])*u,Z[a]+(Z[c]-Z[a])*u,m+.1,.5,H1,.4)){ok=0;break}if(!ok)continue}
+ const E=X.map(()=>[]);for(let j=0;j<h;j++)for(let i=0;i<w;i++)for(const a of C[j*w+i])for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const p=i+di,q=j+dj;if(p<0||q<0||p>=w||q>=h)continue;for(const c of C[q*w+p]){const dy=Y[c]-Y[a];if(dy>6)continue;if(dy<-.5&&M.D.k==='bar'&&Y[c]<-5)continue;const m=Math.max(Y[a],Y[c]),sl=Math.abs(dy)<=4&&walk(M,X[a],Z[a],Y[a],X[c],Z[c],Y[c]);if(!sl){let ok=1;for(const u of[.3,.5,.7])if(blocked(M,X[a]+(X[c]-X[a])*u,Z[a]+(Z[c]-Z[a])*u,m+.1,.5,H1,.4)){ok=0;break}if(!ok)continue}
    E[a].push(c,Math.hypot(di,dj)*NC_+(sl?0:dy>1.2?7:dy<-6?6:1.5)+bad[c]*40,sl||dy<=1.2?0:1)}}
  /* bounce pads throw you up onto things */
  const N=M.nav={w,h,X,Y,Z,C,E,bad,g:new Float32Array(X.length),f:new Float32Array(X.length),p:new Int32Array(X.length),s:new Int32Array(X.length),sn:0};
  for(const p of M.pads){const a=nodeAt(M,p.x,p.z,p.y+1);let from=a>=0&&Math.hypot(X[a]-p.x,Z[a]-p.z)<6?[a]:[];if(a>=0)for(let q=0;q<E[a].length;q+=3)if(Math.hypot(X[E[a][q]]-p.x,Z[E[a][q]]-p.z)<6)from.push(E[a][q]);for(let c=0;c<X.length;c++){const d=Math.hypot(X[c]-p.x,Z[c]-p.z);if(d<23&&d>3&&Y[c]>p.y+5&&Y[c]<p.y+p.up-4&&(c%2))for(const f of from)E[f].push(c,16+d*.5,2)}p.n=from}
  /* keep only what you can actually walk to from the middle of the floor */
- const seen=new Uint8Array(X.length);let st=M.D.k==='bar'?nodeAt(M,0,20,0):nodeAt(M,M.D.go?.[0]??-10,M.D.go?.[1]??20,0);const Q=[st];seen[st]=1;while(Q.length){const a=Q.pop();for(let q=0;q<E[a].length;q+=3)if(!seen[E[a][q]]){seen[E[a][q]]=1;Q.push(E[a][q])}}N.ok=seen;N.list=[];for(let i=0;i<X.length;i++)if(seen[i]&&!bad[i])N.list.push(i)}
+ /* start from a few spots and keep the biggest connected part */
+ let seen=null,bn=0;const st0=nodeAt(M,M.D.go?.[0]??0,M.D.go?.[1]??20,0);for(let g=-1;g<14;g++){const st=g<0?st0:Math.floor((g+.5)/14*X.length);if(st<0||seen&&seen[st])continue;const sn=new Uint8Array(X.length),Q=[st];let n=0;sn[st]=1;while(Q.length){const a=Q.pop();n++;for(let q=0;q<E[a].length;q+=3)if(!sn[E[a][q]]){sn[E[a][q]]=1;Q.push(E[a][q])}}if(n>bn*1.15){bn=n;seen=sn}}N.ok=seen;N.list=[];for(let i=0;i<X.length;i++)if(seen[i]&&!bad[i])N.list.push(i)}
 const walk=(M,x0,z0,y0,x1,z1,y1)=>{let y=y0;for(let i=1;i<=6;i++){const u=i/6,x=x0+(x1-x0)*u,z=z0+(z1-z0)*u;if(blocked(M,x,z,y,.5))return false;const f=floorAt(M,x,z,y+STEP,.1);if(f<y-1.2)return false;y=f}return Math.abs(y-y1)<.5};
 function nodeAt(M,x,z,y){const N=M.nav,b=M.D.b,i0=Math.floor((x-b[0])/NC_),j0=Math.floor((z-b[2])/NC_);let best=-1,q=1e9;for(let r=0;r<4&&best<0;r++)for(let j=j0-r;j<=j0+r;j++)for(let i=i0-r;i<=i0+r;i++){if(i<0||j<0||i>=N.w||j>=N.h)continue;for(const c of N.C[j*N.w+i]){if(N.ok&&!N.ok[c])continue;const dy=N.Y[c]-y,d=Math.hypot(N.X[c]-x,N.Z[c]-z)+(dy>1.5?dy*4:-dy*1.2);if(d<q){q=d;best=c}}}return best}
 /* A star with a small heap */
