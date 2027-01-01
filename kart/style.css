@@ -33,3 +33,5 @@ body.ctl #app{background:linear-gradient(#4a2213,#1d0c06)}body.ctl #world,body.c
 .trks{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.trks button{background:var(--koa2);border:3px solid transparent;border-radius:14px;padding:8px;text-align:center;font-weight:800;font-size:15px}.trks .sel{border-color:var(--gold);background:var(--koa3)}.trks canvas{width:100%;max-width:130px;display:block;margin:auto}.trks small{display:block;color:var(--dim);font-weight:700}.trks .all{grid-column:1/-1;min-height:54px;font:400 21px var(--disp)}
 .pts{width:100%}label select{margin-top:4px}
 #hud.off #ctl{display:none!important}
+.gst{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:7px 10px;align-items:center;font-size:14px;font-weight:700;margin:0;background:var(--koa2);border-radius:14px;padding:12px 14px}.gst dd{margin:0;height:10px;border-radius:5px;background:#1d0c06;overflow:hidden}.gst i{display:block;height:100%;background:var(--gold);border-radius:5px;transition:width .25s}
+.sw{display:inline-block;width:20px;height:20px;border-radius:50%;border:2px solid #fff8;vertical-align:-.28em;margin-right:8px}.wr small{font-weight:500;margin-left:6px}
