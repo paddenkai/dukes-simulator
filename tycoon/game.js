@@ -1,6 +1,6 @@
 'use strict';
 /* Dukes Tycoon: rules, network and screens. One phone (the host) runs the rules and sends the state to everyone. */
-const BUILD='m6';
+const BUILD='m7';
 const SBU='https://xthugqvchaibpynitfnb.supabase.co',SBA='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh0aHVncXZjaGFpYnB5bml0Zm5iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNjgyNTEsImV4cCI6MjExMTg0NDI1MX0.UpfhbJs_yDX2_W18_BszZtN9xce0zD3e34XyvXmYv-A';
 let ME=store.get('me')||{id:Math.random().toString(36).slice(2,10),name:'',c:0},S=null,ROOM='',net=null,seen={},heard=0,lastTick=Date.now(),deadline=0,tvAt=0,noCtl=false,tvMus,TR=null,sheetFn=null,lastK=-1;ME.o??=1;ME.m??=1;store.set('me',ME);
 /* ---------- network, same approach as Dukes Party ---------- */
@@ -90,7 +90,7 @@ function bail(how){const p=S.players[S.turn];if(how==='pass'&&p.pass){p.pass--;S
 function land(){const p=S.players[S.turn],i=p.pos,s=SPC[i],o=S.own[i];
  if(s.p){if(!o)return p.cash>=priceOf(i,p)||canRaise(p)>=priceOf(i,p)?go('buy',30000,{b:null}):auction();
   if(o===p.id){if(has(p,'Cook')){pay(p,40);return card('Home cooking',`${p.name} checked on ${s.n}.`,{d:40,ms:3000})}return after()}
-  const w=pl(o);if(S.mort[i])return card(s.n,`It is mortgaged, so ${p.name} owes nothing.`,{ms:3000});const r=rentFor(i,p,S.dice||7);return charge(p,r,o,s.n,`${p.name} owes ${w.name} ${s.t==='p'?S.lv[i]?`for ${LV[S.lv[i]].toLowerCase()}`:full(o,s.g)?'double, for the full set':'rent':s.t==='r'?'for the ride':`for a roll of ${S.dice||7}`}.`)}
+  const w=pl(o);if(S.mort[i])return card(s.n,`It is mortgaged, so ${p.name} owes nothing.`,{ms:3000});const r=rentFor(i,p,S.dice||7);return charge(p,r,o,s.n,`${p.name} owes ${w.name} ${s.t==='p'?S.lv[i]?`for ${LV[S.lv[i]].toLowerCase()}`:full(o,s.g)?'double, for the full set':'rent':s.t==='r'?'for the appetizer':`for a roll of ${S.dice||7}`}.`)}
  if(s.t==='x'){if(has(p,'Office'))return card(s.n,`${p.name} had the paperwork ready. No charge.`,{ms:3200});return charge(p,s.a,null,s.n==='Krakatini'?'KRAKATINI!':'Tip Out',s.n==='Krakatini'?'He wants a cocktail, and you are paying for it.':'The bar, the bussers and the host stand all get a cut.',s.n==='Krakatini'?{i:'krak'}:{})}
  if(s.t==='c'||s.t==='o')return draw(s.t);
  if(s.t==='f'){const r=alive().sort((a,b)=>b.cash-a.cash),T=r[0];if(T!==p){const n=tip(T,75);pay(p,n);return card('Franklin!',`The seagull robbed ${T.name} and dropped it on ${p.name}.`,{d:n,i:'gull'})}const l=r[r.length-1],n=tip(p,75);pay(l,n);return card('Franklin!',`The seagull robbed ${p.name} and fed ${l.name}.`,{d:-n,i:'gull'})}
@@ -109,7 +109,7 @@ function draw(k){const p=S.players[S.turn];let D=k==='c'?CHAOS:OHANA;if(S.cards.
  case'every':alive().forEach(q=>pay(q,n));return B('',{d:n});
  case'robin':{const r=alive().sort((a,b)=>b.cash-a.cash),z=r[r.length-1],m=tip(r[0],n);pay(z,m);return B(` ${r[0].name} gave ${z.name} $${m}.`)}
  case'free':p.pass++;return B();case'pit':S.nx={a:'pit'};return B('',{sad:1});case'go':S.nx={a:'go',to:n};return B();case'back':S.nx={a:'back',n};return B();
- case'ride':{let j=p.pos;do j=(j+1)%40;while(SPC[j].t!=='r');S.nx={a:'go',to:j};return B(` Ride it to the ${SPC[j].n}.`)}
+ case'ride':{let j=p.pos;do j=(j+1)%40;while(SPC[j].t!=='r');S.nx={a:'go',to:j};return B(` It is the ${SPC[j].n}.`)}
  case'wave':{const L=OWNABLE.filter(i=>S.lv[i]).sort((a,b)=>S.lv[b]-S.lv[a]||SPC[b].p-SPC[a].p)[0];if(L===undefined)return B(' Nothing is built yet, so everybody just got wet.',{i:'wave'});S.lv[L]--;return B(` ${pl(S.own[L]).name} lost one at ${SPC[L].n}.`,{i:'wave'})}
  case'fix':{const d=mine(p.id).reduce((a,i)=>a+(S.lv[i]===5?100:(S.lv[i]||0)*30),0);if(!d)return B(' You built nothing. Nice.');return charge(p,d,null,ti,c[0],o)}}B()}
 const after=()=>{S.nx=null;const p=S.players[S.turn];if(p.out)return next();go('end',p.bot?1200:35000,{b:null})};
@@ -146,10 +146,10 @@ function botBid(now){const a=S.auc;if(bidK!==S.k){bidK=S.k;bidAt=now+1600;bidMax
 const html=(e,h)=>{if(e._h!==h){e._h=h;e.innerHTML=h}},m$=n=>(n<0?'-$':'$')+Math.abs(Math.round(n)).toLocaleString('en-US');
 const B_=(a,x,t,c='alt',o='')=>`<button class="btn ${c}" data-a="${a}" data-x='${esc(JSON.stringify(x??null))}' ${o}>${t}</button>`;
 const who3=()=>{const c=CREW[ME.c]||CREW[0],k=PK[jobOf(c)],ln=STAR[c.full]?.[2]||LINE[c.full];return`<h2 style="font-size:28px">${esc(c.n)}</h2><p><b>${k[0]}.</b> ${k[1]}</p>${ln?`<p class="dim">${esc(ln)}</p>`:''}`};
-const hue=i=>SPC[i].t==='p'?GR[SPC[i].g].c:SPC[i].t==='r'?'#5b4a3a':'#5d8792',grpN=i=>SPC[i].t==='p'?GR[SPC[i].g].n:SPC[i].t==='r'?'Ride':'Utility';
+const hue=i=>SPC[i].t==='p'?GR[SPC[i].g].c:SPC[i].t==='r'?'#5b4a3a':'#5d8792',grpN=i=>SPC[i].t==='p'?GR[SPC[i].g].n:SPC[i].t==='r'?'Appetizer':'Utility';
 const pips=pid=>`<span class="pips">${[...GI,RIDES,UTIL].map(G=>{const n=G.filter(i=>S.own[i]===pid).length;return n?`<i class="${n===G.length?'f':''}" style="background:${hue(G[0])}">${n}</i>`:''}).join('')}</span>`;
 /* rent drawn as bars, so you can see what building does */
-function deed(i,big){const s=SPC[i],o=S.own[i]&&pl(S.own[i]),lv=S.lv[i]||0;let r;if(s.t==='p'){const v=[s.r[0],s.r[0]*2,...s.r.slice(1)],n=['Rent','Full set','1 torch','2 torches','3 torches','4 torches','Tiki bar'],at=!o?-1:lv?lv+1:full(o.id,s.g)?1:0,m=v[6];r=v.map((a,k)=>`<div class="rb ${k===at?'on':''}"><span>${n[k]}</span><u><i style="width:${Math.max(2,Math.sqrt(a/m)*100)}%;background:${hue(i)}"></i></u><b>$${a}</b></div>`).join('')+(big?`<p class="sm">Each torch costs $${GR[s.g].h}. Mortgage for $${mortV(i)}.</p>`:'')}else if(s.t==='r'){const n=o?RIDES.filter(x=>S.own[x]===o.id).length:0;r=[25,50,100,200].map((a,k)=>`<div class="rb ${k+1===n?'on':''}"><span>${k+1} ride${k?'s':''}</span><u><i style="width:${a/2}%;background:#5b4a3a"></i></u><b>$${a}</b></div>`).join('')}else r='<p>Rent is 4 times the dice, or 10 times if one person owns both.</p>';
+function deed(i,big){const s=SPC[i],o=S.own[i]&&pl(S.own[i]),lv=S.lv[i]||0;let r;if(s.t==='p'){const v=[s.r[0],s.r[0]*2,...s.r.slice(1)],n=['Rent','Full set','1 torch','2 torches','3 torches','4 torches','Tiki bar'],at=!o?-1:lv?lv+1:full(o.id,s.g)?1:0,m=v[6];r=v.map((a,k)=>`<div class="rb ${k===at?'on':''}"><span>${n[k]}</span><u><i style="width:${Math.max(2,Math.sqrt(a/m)*100)}%;background:${hue(i)}"></i></u><b>$${a}</b></div>`).join('')+(big?`<p class="sm">Each torch costs $${GR[s.g].h}. Mortgage for $${mortV(i)}.</p>`:'')}else if(s.t==='r'){const n=o?RIDES.filter(x=>S.own[x]===o.id).length:0;r=[25,50,100,200].map((a,k)=>`<div class="rb ${k+1===n?'on':''}"><span>${k+1} app${k?'s':''}</span><u><i style="width:${a/2}%;background:#5b4a3a"></i></u><b>$${a}</b></div>`).join('')}else r='<p>Rent is 4 times the dice, or 10 times if one person owns both.</p>';
  return`<div class="deed"><div class="dh" style="background:${hue(i)}"><small>${grpN(i)}</small><b>${esc(s.n)}</b></div>${r}${o?`<p class="sm">Owned by ${esc(o.name)}${S.mort[i]?', mortgaged':''}</p>`:''}</div>`}
 const mini=(i,x='')=>`<span class="mini" style="background:${hue(i)}">${esc(SPC[i].n)}${S.mort[i]?' (mortgaged)':''}${x}</span>`;
 function chips(){const r=ranked();html($('#chips'),S.players.map((p,i)=>`<div class="chip ${i===S.turn?'on':''} ${p.out||!here(p)?'off':''}" data-a=":who" data-x='${esc(JSON.stringify(p.id))}' role="button" tabindex="0" style="box-shadow:inset 5px 0 ${PCOL(i)}">${av(p.c,p.o,p)}<div><b>${esc(p.name)}</b>${p.out?'Broke':m$(p.cash)+(r[0]===p?' <em>1st</em>':'')}${p.out?'':pips(p.id)}</div></div>`).join(''));$('#chips').className=S.players.length>6?'m':S.players.length===4?'t':''}
