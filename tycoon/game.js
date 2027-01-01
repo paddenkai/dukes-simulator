@@ -1,6 +1,6 @@
 'use strict';
 /* Dukes Tycoon: rules, network and screens. One phone (the host) runs the rules and sends the state to everyone. */
-const BUILD='m1';
+const BUILD='m2';
 const SBU='https://xthugqvchaibpynitfnb.supabase.co',SBA='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh0aHVncXZjaGFpYnB5bml0Zm5iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNjgyNTEsImV4cCI6MjExMTg0NDI1MX0.UpfhbJs_yDX2_W18_BszZtN9xce0zD3e34XyvXmYv-A';
 let ME=store.get('me')||{id:Math.random().toString(36).slice(2,10),name:'',c:0},S=null,ROOM='',net=null,seen={},heard=0,lastTick=Date.now(),deadline=0,tvAt=0,noCtl=false,tvMus,TR=null,sheetFn=null,lastK=-1;ME.o??=1;ME.m??=1;store.set('me',ME);
 /* ---------- network, same approach as Dukes Party ---------- */
@@ -38,7 +38,7 @@ const START=1500;
 function newGame(){return{v:0,ep:1,k:1,host:ME.id,phase:'lobby',dur:0,players:[],round:0,rounds:15,deal:2,turn:0,pot:0,own:{},lv:{},mort:{},cards:[],last:[],hist:[]}}
 function addP(id,name,c,bot,x){if(S.players.length>=8||pl(id))return;if(S.players.some(p=>p.c===c))c=[...Array(NC).keys()].find(i=>!S.players.some(p=>p.c===i));const p={id,name:String(name||'Guest').slice(0,10),c:c%NC,bot:!!bot,pos:0,cash:START,jail:0,pass:0,dbl:0,out:0};dress(p,x);S.players.push(p)}
 function go(ph,dur,x={}){Object.assign(S,{phase:ph,dur,k:S.k+1},x);S._t=Date.now();deadline=S._t+dur;push()}
-const STEP=230,FLY=1100,diceMs=1900;
+const STEP=330,FLY=1700,diceMs=1900;
 /* ---------- what players can ask for; only the host runs this ---------- */
 const canMan=p=>!p.out&&(S.players[S.turn]===p&&['turn','end','buy'].includes(S.phase)||S.phase==='debt'&&S.debt.p===p.id);
 function act(id,a,x){const p=pl(id),cur=S.players[S.turn],lob=S.phase==='lobby';
